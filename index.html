@@ -138,6 +138,7 @@
   button:focus-visible { outline: 2px solid var(--blood); outline-offset: 2px; }
   button.sm { padding: 0 7px 1px; min-width: 28px; }
   .price { display: inline-flex; align-items: center; gap: 6px; }
+  .price #price { min-width: 112px; text-align: center; }   /* fast bredde, så pilene står stille når prisen endres */
   .price button { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   select { font-family: var(--f-head); font-size: 14px; color: var(--ink); background: var(--paper-2); border: 1px solid var(--ink); }
 
@@ -422,7 +423,7 @@
     <ol>
       <li><b>Brew.</b> Press <i>Brew Potion</i>. Every potion uses one liter of water.</li>
       <li><b>Sell.</b> Customers buy on their own. A lower price sells faster, a higher price earns more per bottle. Try to sell about as fast as you brew.</li>
-      <li><b>Keep the barrels full.</b> Buy water before it runs out. The price drifts, and rain makes it cheaper.</li>
+      <li><b>Keep the barrels full.</b> Buy water before it runs out. The price drifts, and rain makes it cheaper. More barrels hold more water.</li>
       <li><b>Grow.</b> Hire apprentices to brew for you, and advertise to draw a bigger crowd.</li>
       <li><b>Mana and the to-do list.</b> In time you gain mana. Spend it on the to-do list to change the business.</li>
       <li><b>Read the paper.</b> It knows more than it lets on.</li>
@@ -462,7 +463,7 @@
     <div class="col" id="colShop">
       <section class="label" id="shopBox"><div class="in">
         <h2>The Shop</h2>
-        <div class="row"><span class="k">Gold</span><span class="v" id="funds">0</span></div>
+        <div class="row"><span class="k" data-tip="Your money. 100 silver make 1 gold." tabindex="0">Purse</span><span class="v" id="funds">0</span></div>
         <div id="revBox" hidden>
           <div class="row"><span class="k" data-tip="Average income from sales per day. One second is one day." tabindex="0">Revenue per day</span><span class="v" id="avgRev">0</span></div>
           <div class="row"><span class="k">Potions sold per day</span><span class="v" id="avgSales">0</span></div>
@@ -496,7 +497,8 @@
           </div>
         </div>
         <div class="act" id="autoWaterBox" hidden data-tip="Buys water by itself whenever the barrels run dry. Click to turn it on or off."><button id="btnAutoWater" type="button">Dowsing Rod</button><span class="sub" id="autoWaterStatus">ON</span></div>
-        <div class="act" id="buyWaterBox" data-tip="The price drifts up and down. Each purchase pushes it a little higher, and it falls slowly when you stop buying. Rain makes it cheaper."><button id="btnWater" type="button">Buy Water</button><span class="sub"><span id="waterCost">0</span> gold for <span id="waterSupply">1,000</span> liters <span id="rain"></span></span></div>
+        <div class="act" id="buyWaterBox" data-tip="The price drifts up and down. Each purchase pushes it a little higher, and it falls slowly when you stop buying. Rain makes it cheaper. Until you find a better way, you need an empty barrel for each purchase."><button id="btnWater" type="button">Buy Water</button><span class="sub"><span id="waterCost">0</span> gold for <span id="waterSupply">1,000</span> liters <span id="rain"></span></span></div>
+        <div class="act" id="barrelBox" hidden data-tip="Each barrel holds one purchase of water. With more barrels you can stock up when it rains, and the brewing lasts longer while you look away."><button id="btnBarrel" type="button">Buy Barrel</button><span class="sub"><span id="barrels">3</span> barrels, <span id="barrelsFree">2</span> empty · <span id="barrelCost">0</span> gold</span></div>
         <div class="act" id="boyBox" hidden data-tip="Each apprentice brews one potion per day, more with upgrades. Each one costs a little more than the last."><button id="btnBoy" type="button">Hire Apprentice</button><span class="sub"><span id="boys">0</span> hired · <span id="boyCost">0</span> gold</span></div>
         <div class="act" id="tractorBox" hidden data-tip="Each cauldron walker brews 500 potions per day, more with upgrades."><button id="btnTractor" type="button">Summon Walker</button><span class="sub"><span id="tractors">0</span> walkers · <span id="tractorCost">0</span> gold</span></div>
       </div></section>
@@ -671,8 +673,12 @@
   const setTheme = t => { if (root && root.setAttribute) root.setAttribute('data-theme', t); const b = $('btnTheme'); if (b) b.textContent = t === 'dark' ? 'Daylight' : 'Lamplight'; };
   try { setTheme(localStorage.getItem('ssoi-theme') || 'dark'); } catch (e) { setTheme('dark'); }
   $('btnTheme').onclick = () => { const t = root && root.getAttribute && root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('ssoi-theme', t); } catch (e) {} };
-  // gull med to desimaler (heter kr i koden fra potettiden)
-  const kr = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Penger vises som gold og silver, 100 silver er 1 gold (Kenneths idé 2026-12-26), aldri med desimaler. Silver vises bare så
+  // lenge det betyr noe: fra silverUnder gold og oppover står det bare gold. Alt som koster gull, har hele priser
+  const money = (n, silverUnder = 100) => {
+    const c = Math.floor(Math.max(0, n) * 100 + 1e-6), g = Math.floor(c / 100), si = c % 100;
+    return !si || g >= silverUnder ? `${num(g)} gold` : g ? `${num(g)} gold ${si} silver` : `${si} silver`;
+  };
   const num = n => Math.floor(n).toLocaleString('en-US');
   // store tall i ord, som spellf i Paperclips: 1.5 million, 6.0 octillion
   const BIG = ['', ' thousand', ' million', ' billion', ' trillion', ' quadrillion', ' quintillion', ' sextillion', ' septillion', ' octillion', ' nonillion', ' decillion', ' undecillion', ' duodecillion'];
@@ -681,7 +687,7 @@
 
   const fresh = () => ({
     t: 0, total: 0, unsold: 0, funds: 0, price: 0.25, signLvl: 1,
-    water: 1000, waterBase: 20, waterFloor: 15, waterCost: 20, waterBuys: 0, waterPerPotato: 1, waterSupply: 1000, waterTimer: 0, waterCounter: 0, rainLeft: 0, waterPeak: 1000,
+    water: 1000, waterBase: 20, waterFloor: 15, waterCost: 20, waterBuys: 0, waterPerPotato: 1, waterSupply: 1000, waterTimer: 0, waterCounter: 0, rainLeft: 0, waterPeak: 1000, barrels: 3,
     boys: 0, boyBoost: 1, tractors: 0, tractorBoost: 1, demandBoost: 1, mktEff: 1, begs: 0,
     // Bonden: som trust, prosessorer, minne og ops i Paperclips
     phase: 'kjokkenhage', level: 2, spirit: 1, stamina: 1, energy: 0, nextLevel: 3000, fib1: 2, fib2: 3,
@@ -735,7 +741,11 @@
   const saveGame = () => { if (checkTab()) return; try { localStorage.setItem('potet-v3', JSON.stringify(S)); } catch (e) {} };
   $('btnHere').onclick = () => location.reload();
   let S = fresh();
-  try { const raw = localStorage.getItem('potet-v3'); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+  try { const raw = localStorage.getItem('potet-v3'); if (raw) {
+      const old = JSON.parse(raw); S = Object.assign(fresh(), old);
+      // tønnene kom 2026-12-26: den som er i gang fra før, får plass til vannet sitt og to tønner til
+      if (!old.barrels) S.barrels = Math.max(3, Math.ceil(S.water / S.waterSupply) + 2);
+    } } catch (e) {}
   // regntønna er fjernet: gjør om virkningen i gamle lagringer
   if (S.milestones === 7 && S.total >= 1000000) S.milestones = 8;
   if (S.cups > 0) S.flags.coffee = 1;
@@ -829,8 +839,14 @@
 
   // Priser
   const signCost = () => 100 * Math.pow(2, S.signLvl - 1);
-  const boyCost = () => Math.pow(1.1, S.boys) + 5;
-  const tractorCost = () => Math.pow(1.07, S.tractors) * 1000;
+  // Tønnene (Kenneths idé 2026-12-26): én tønne rommer ett vannkjøp, så man må ha en tom tønne for å kjøpe mer vann.
+  // Dowsing Rod henter vann av seg selv og fjerner grensen. Finnes ikke i Paperclips. Prisen er målt med verktoy/fase1-robot.js
+  const barrelLimit = () => !S.flags.autoWater && !S.flags.farm;
+  const barrelCost = () => Math.round(20 * Math.pow(1.2, S.barrels - 3));
+  const freeBarrels = () => Math.max(0, Math.floor(S.barrels - S.water / S.waterSupply + 1e-9));
+  const waterRoom = () => !barrelLimit() || freeBarrels() >= 1;
+  const boyCost = () => Math.round(Math.pow(1.1, S.boys) + 5);
+  const tractorCost = () => Math.round(Math.pow(1.07, S.tractors) * 1000);
   // Samme formel som Paperclips: vises ganget med 10 som prosent, uten tak
   const demand = () => (0.8 / S.price) * Math.pow(1.1, S.signLvl - 1) * S.mktEff * S.demandBoost * surge();
   // Ryktene etter Unexpected Results (vår egen vri): +35 % etterspørsel i 15 dager, som så ebber ut over 105 dager
@@ -1443,7 +1459,7 @@
       show: () => done('aggregat'), buy: () => { S.tractorBoost += 0.5; say('The walkers learn from each other. Nobody taught them that.'); } },
     { id: 'lys', title: 'Swarm Intelligence', cost: { energy: 19500 }, desc: 'Cauldron Walkers: 100% faster',
       show: () => done('gps'), buy: () => { S.tractorBoost += 1; say('The walkers move as one now. None of them needs you.'); } },
-    { id: 'anlegg', gild: true, title: 'Dowsing Rod', cost: { energy: 7000 }, desc: 'Buys water automatically when the barrels run dry',
+    { id: 'anlegg', gild: true, title: 'Dowsing Rod', cost: { energy: 7000 }, desc: 'Buys water automatically when the barrels run dry. You will never need another barrel',
       show: () => S.waterBuys >= 15, buy: () => { S.flags.autoWater = 1; S.autoWaterOn = 1; say('The rod twitches. Water appears. You stop asking how.'); } },
     // Som Catchy Jingle (×2) og Hypno Harmonics (×5) i Paperclips. Var slått sammen til ×10 fram til 2026-10-18 (Kenneth: føltes for sterk)
     { id: 'band', title: 'A Brass Band', cost: { dreams: 45, energy: 4500 }, desc: 'Advertising: twice as effective',
@@ -1673,8 +1689,9 @@
 
   // Knapper
   $('btnGrow').onclick = () => { if (grow(1)) clickBubble(); update(); };
-  const buyWater = () => { if (S.flags.dry) return; if (S.funds >= S.waterCost) { S.funds -= S.waterCost; S.water += S.waterSupply; S.waterPeak = S.water; S.waterBuys++; S.waterBase += 0.05; S.waterTimer = 0; } };
+  const buyWater = () => { if (S.flags.dry || !waterRoom()) return; if (S.funds >= S.waterCost) { S.funds -= S.waterCost; S.water += S.waterSupply; S.waterPeak = S.water; S.waterBuys++; S.waterBase += 0.05; S.waterTimer = 0; } };
   $('btnWater').onclick = () => { buyWater(); update(); };
+  $('btnBarrel').onclick = () => { const c = barrelCost(); if (S.funds >= c) { S.funds -= c; S.barrels++; update(); } };
   $('btnAutoWater').onclick = () => { S.autoWaterOn = S.autoWaterOn ? 0 : 1; update(); };
   // Pilene ved prisen kan holdes inne (Kenneths ønske): ett steg med en gang, så gjentas det etter en kort pause og
   // går stadig raskere. Klikk fra tastaturet (detail 0) gir ett steg som før.
@@ -1859,9 +1876,9 @@
   let scaleAngle = 0;
   function update() {
     $('total').textContent = bigTotal(S.total);
-    $('funds').textContent = kr(S.funds);
+    $('funds').textContent = money(S.funds);
     $('unsold').textContent = num(S.unsold);
-    $('price').textContent = kr(S.price);
+    $('price').textContent = money(S.price, Infinity);
     $('demand').textContent = num(demand() * 10);
     $('barsBox').hidden = !S.flags.bars;
     const dm = demand(), want = 10 * Math.min(1, dm / 100) * Math.floor(0.7 * Math.pow(dm, 1.15));
@@ -1873,25 +1890,29 @@
       scaleAngle += (target - scaleAngle) * 0.3;
       $('gaugeNeedle').setAttribute('transform', `rotate(${scaleAngle.toFixed(2)} 110 108)`);
     }
-    $('signLvl').textContent = S.signLvl; $('signCost').textContent = kr(signCost());
+    $('signLvl').textContent = S.signLvl; $('signCost').textContent = num(signCost());
     $('rate').textContent = num(Math.round(S.water >= S.waterPerPotato ? rate() : 0));
     $('water').textContent = num(S.water); $('waterCost').textContent = num(S.waterCost); $('waterSupply').textContent = num(S.waterSupply); $('rain').textContent = S.rainLeft > 0 ? '(raining)' : S.flags.drought && S.story.dry1 === true && !S.flags.dry ? `(no rain for ${num(dryDays())} days)` : '';
-    $('boys').textContent = S.boys; $('boyCost').textContent = kr(boyCost());
-    $('tractors').textContent = S.tractors; $('tractorCost').textContent = kr(tractorCost());
+    $('boys').textContent = S.boys; $('boyCost').textContent = num(boyCost());
+    $('tractors').textContent = S.tractors; $('tractorCost').textContent = num(tractorCost());
 
     $('btnGrow').disabled = S.water < S.waterPerPotato;
     drawFlask();
-    // vannmåleren: full rett etter siste kjøp (uansett hvor mange kjøp på rad), og synker jevnt mot tom
+    // vannmåleren: viser hvor fulle tønnene er. Uten tønnegrensen er den full rett etter siste kjøp og synker jevnt mot tom
+    const inBarrels = barrelLimit() && S.waterBuys >= 1, barrelRoom = S.barrels * S.waterSupply;
+    $('barrelBox').hidden = !inBarrels;
+    $('barrels').textContent = num(S.barrels); $('barrelsFree').textContent = freeBarrels() || 'none'; $('barrelCost').textContent = num(barrelCost());
+    $('btnBarrel').disabled = S.funds < barrelCost();
     if (S.water > S.waterPeak) S.waterPeak = S.water;
     $('waterGauge').classList.toggle('essence', !!S.flags.farm);
-    $('waterGauge').style.width = (S.waterPeak > 0 ? S.water / S.waterPeak * 100 : 0).toFixed(1) + '%';
+    $('waterGauge').style.width = (inBarrels ? Math.min(100, S.water / barrelRoom * 100) : S.waterPeak > 0 ? S.water / S.waterPeak * 100 : 0).toFixed(1) + '%';
     $('day').textContent = num(S.t / 10 + 1);
     $('rankTitle').textContent = S.rankTitle || 'Travelling Peddler';
     drawMentor(); chatStep();
     if (helpIdle && today() - adDay >= 20) { adDay = today(); adIdx++; drawAd(); }
     $('weather').textContent = S.flags.dry ? 'Wells dry' : S.rainLeft > 0 ? 'Rain' : S.flags.drought && S.story.dry1 === true ? `Dry ${num(dryDays())} days` : 'Fair';
     $('paperPrice').textContent = S.flags.farm ? 'One potion' : 'One penny';
-    $('btnWater').disabled = S.flags.dry || S.funds < S.waterCost;
+    $('btnWater').disabled = S.flags.dry || S.funds < S.waterCost || !waterRoom();
     $('waterEmpty').textContent = S.flags.dry ? '(the wells are dry)' : S.water < S.waterPerPotato ? '(empty)' : '';
     $('flask').classList.toggle('drained', !!S.flags.dry);
     $('crack').hidden = !S.flags.cracked;
@@ -1901,7 +1922,7 @@
     drawCheats(p2);
     $('buyWaterBox').hidden = p2;
     $('unusedRow').hidden = !p2; $('unusedPot').textContent = big(S.unused);
-    $('waterLabel').textContent = p2 ? 'Essence' : 'Water'; $('waterUnit').textContent = p2 ? '' : ' liters';
+    $('waterLabel').textContent = p2 ? 'Essence' : 'Water'; $('waterUnit').textContent = p2 ? '' : inBarrels ? ` / ${num(barrelRoom)} liters` : ' liters';
     if (p2) {
       $('water').textContent = big(S.water); $('rate').textContent = big(S.bottleRate);
       $('waterEmpty').textContent = S.water < 1 && S.flags.works ? '(empty)' : '';
@@ -1939,7 +1960,7 @@
     $('levelRow').hidden = p2; $('nextLevelRow').hidden = p2;
     $('giftRowP').hidden = !p2; $('giftsP').textContent = num(S.gifts);
     $('revBox').hidden = !S.flags.rev;
-    $('avgSales').textContent = num(Math.round(S.avgSales)); $('avgRev').textContent = kr(S.avgRev);
+    $('avgSales').textContent = num(Math.round(S.avgSales)); $('avgRev').textContent = money(S.avgRev, 1);
     $('autoWaterBox').hidden = p2 || !S.flags.autoWater; $('autoWaterStatus').textContent = S.autoWaterOn ? 'ON' : 'OFF';
     $('btnSign').disabled = S.funds < signCost();
     $('btnBoy').disabled = S.funds < boyCost();
