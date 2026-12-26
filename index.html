@@ -23,16 +23,17 @@
      Avisa «The Daily Elixir» er loggen. På smale skjermer kommer avisa øverst, så historien alltid synes. */
   :root {
     --paper: #f2e8d0; --paper-2: #e9dcbc; --ink: #2a1c10; --ink-2: #5c4630; --blood: #7c211b; --brass: #9a7a3a;
-    --blood-2: #9a2c23; --bubble: #f6ecd6; --on-blood: #f6ecd6; --rule: #2a1c10;
+    --blood-2: #9a2c23; --bubble: #f6ecd6; --on-blood: #f6ecd6; --rule: #2a1c10; --up: #2f6f3c;
+    --off: .68;   /* hvor bleke avslåtte knapper er. Teksten skal fortsatt kunne leses (kontrast over 4,5) */
     /* målerne har hver sin farge (Kenneths valg): vann blått, mana fiolett som eliksiren, varme glødende oransje og essens
        slangegrønn i fase 2. Rødt er forbeholdt det man kan gjøre (seglet og prosjektene man har råd til) */
     --water: #3f6f8c; --mana: #6f52a3; --heat: #b5602a; --essence: #3f8a5a;
     --f-mast: "Rye", Georgia, serif; --f-head: "IM Fell English SC", Georgia, serif; --f-body: "EB Garamond", Georgia, serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --paper: #1d1610; --paper-2: #2a2017; --ink: #ecdfc2; --ink-2: #b9a685; --blood: #c4574c; --blood-2: #d9726a; --bubble: #f6ecd6; --brass: #c9a55e; --on-blood: #1d1610; --rule: #ecdfc2; --water: #6b9cbb; --mana: #9b82cc; --heat: #d9823f; --essence: #5fae7a; color-scheme: dark; }
+    :root:not([data-theme="light"]) { --paper: #1d1610; --paper-2: #2a2017; --ink: #ecdfc2; --ink-2: #b9a685; --blood: #d2685d; --blood-2: #e08a81; --up: #5fae7a; --off: .6; --bubble: #f6ecd6; --brass: #c9a55e; --on-blood: #1d1610; --rule: #ecdfc2; --water: #6b9cbb; --mana: #9b82cc; --heat: #d9823f; --essence: #5fae7a; color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --paper: #1d1610; --paper-2: #2a2017; --ink: #ecdfc2; --ink-2: #b9a685; --blood: #c4574c; --blood-2: #d9726a; --bubble: #f6ecd6; --brass: #c9a55e; --on-blood: #1d1610; --rule: #ecdfc2; --water: #6b9cbb; --mana: #9b82cc; --heat: #d9823f; --essence: #5fae7a; color-scheme: dark; }
+  :root[data-theme="dark"] { --paper: #1d1610; --paper-2: #2a2017; --ink: #ecdfc2; --ink-2: #b9a685; --blood: #d2685d; --blood-2: #e08a81; --up: #5fae7a; --off: .6; --bubble: #f6ecd6; --brass: #c9a55e; --on-blood: #1d1610; --rule: #ecdfc2; --water: #6b9cbb; --mana: #9b82cc; --heat: #d9823f; --essence: #5fae7a; color-scheme: dark; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; padding: 10px 16px 40px; }
@@ -92,6 +93,8 @@
   button.seal { width: 80px; height: 80px; margin: 6px; border-radius: 50%; border: 2px solid var(--blood); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--blood); background: var(--blood); color: var(--on-blood); font-family: var(--f-head); font-size: 16px; line-height: 1.1; padding: 0; transition: transform .12s ease, background-color .12s ease; }
   button.seal:hover:not(:disabled) { background: var(--blood-2); border-color: var(--blood-2); transform: scale(1.06); }
   button.seal:active:not(:disabled) { transform: scale(.97); }
+  /* tomt for vann: seglet mister fargen, men teksten kan fortsatt leses */
+  button.seal:disabled { opacity: 1; background: var(--paper-2); color: var(--ink-2); border-color: var(--ink-2); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--ink-2); }
   button.seal:focus-visible { outline: 2px solid var(--ink); outline-offset: 9px; }
   @media (prefers-reduced-motion: reduce) { button.seal { transition: none; } button.seal:hover:not(:disabled), button.seal:active:not(:disabled) { transform: none; } }
 
@@ -137,9 +140,11 @@
   .right { text-align: right; }
   .act { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; margin-top: 6px; flex-wrap: wrap; }
 
+  .btns { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+
   button { font-family: var(--f-head); font-size: 15px; letter-spacing: .04em; color: var(--ink); background: var(--paper-2); border: 1px solid var(--ink); border-radius: 2px; padding: 2px 10px 3px; cursor: pointer; }
   button:hover:not(:disabled) { background: var(--paper); }
-  button:disabled { opacity: .45; cursor: default; pointer-events: none; }
+  button:disabled { opacity: var(--off); cursor: default; pointer-events: none; }
   button:focus-visible { outline: 2px solid var(--blood); outline-offset: 2px; }
   button.sm { padding: 0 7px 1px; min-width: 28px; }
   .price { display: inline-flex; align-items: center; gap: 6px; }
@@ -204,12 +209,12 @@
      en skygge øverst viser at man har rullet, og nederst står hvor mange lapper som er skjult. Ikke på mobil: å rulle inni
      en liste midt på en side som også ruller, gir at fingeren setter seg fast. */
   .boardWrap { position: relative; }
-  .boardWrap .bills { max-height: clamp(280px, 52vh, 440px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a55e #4a2f19; }
+  .boardWrap .bills { max-height: clamp(280px, 52vh, 440px); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c9a55e #4a2f19; }
   .boardWrap .bills::-webkit-scrollbar { width: 9px; }
   .boardWrap .bills::-webkit-scrollbar-track { background: #4a2f19; }
   .boardWrap .bills::-webkit-scrollbar-thumb { background: #c9a55e; border-radius: 4px; border: 1px solid #5a4010; }
-  .boardMore { position: absolute; left: 7px; right: 16px; bottom: 7px; height: 42px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; pointer-events: none;
-    background: linear-gradient(rgba(43, 26, 13, 0), rgba(43, 26, 13, .88)); color: #f3e3bc; font-style: italic; font-size: 13px; }
+  .boardMore { position: absolute; left: 7px; right: 16px; bottom: 7px; height: 42px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; pointer-events: none;
+    background: linear-gradient(rgba(43, 26, 13, 0), #2b1a0d 16px); color: #f3e3bc; font-style: italic; font-size: 14.5px; }   /* tett bunn bak teksten, så den ikke blandes med lappen under */
   .boardWrap.scrolled::before { content: ""; position: absolute; z-index: 2; left: 7px; right: 16px; top: 7px; height: 16px; pointer-events: none; background: linear-gradient(rgba(43, 26, 13, .8), rgba(43, 26, 13, 0)); }
   @media (max-width: 640px) { .boardWrap .bills { max-height: none; overflow: visible; } .boardMore { display: none; } .boardWrap.scrolled::before { display: none; } }
   button.bill { position: relative; display: block; width: 100%; text-align: left; font-family: var(--f-body); font-size: 14px; letter-spacing: 0; line-height: 1.25; color: var(--ink);
@@ -224,14 +229,14 @@
   button.bill .cost { float: right; font-family: var(--f-body); font-size: 14px; font-weight: 600; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; color: var(--on-blood); background: var(--blood); border: 1px solid var(--blood); padding: 0 5px; margin: 3px 0 4px 8px; }
   button.bill:hover:not(:disabled) { background: linear-gradient(170deg, rgba(255, 255, 255, .45), transparent 40%), var(--paper); translate: 0 -2px; box-shadow: 0 2px 2px rgba(0, 0, 0, .22), 0 9px 14px -4px rgba(0, 0, 0, .5); }
   /* oppgaver man ikke har råd til ennå: falmet papir og grå stift */
-  button.bill:disabled { opacity: .72; background: var(--paper-2); }
+  button.bill:disabled { opacity: .88; background: var(--paper-2); }
   button.bill:disabled::before { background: radial-gradient(circle at 35% 30%, #e6e1d6 0 15%, #8d877b 50%, #3d3a34 100%); }
   button.bill:disabled .cost { background: transparent; color: var(--ink-2); border-color: var(--ink-2); }
   /* Gullramme: oppgaver som åpner noe helt nytt på skjermen eller i historien. Sier ikke hva, bare at noe venter */
   button.bill.gild { box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--brass), 0 1px 1px rgba(0, 0, 0, .25), 0 5px 9px -3px rgba(0, 0, 0, .45); padding: 10px 12px 9px 13px; }
   button.bill.gild::before { background: radial-gradient(circle at 35% 30%, #fff1c4 0 15%, #c79a3c 45%, #5a4010 100%); }
   button.bill.gild b::after { content: " \2726"; color: var(--brass); font-size: 13px; }
-  button.bill.gild:disabled { opacity: .8; }
+  button.bill.gild:disabled { opacity: .9; }
 
   /* Avisa skal se ut som en ekte avis (tilbakemelding fra en tester: den ble oppfattet som støy). Lyst avispapir med svart
      trykksverte i begge modusene, en svak bretteskygge midt på, gotisk avishode, ører med vær og pris, og fete
@@ -283,16 +288,17 @@
   #log .times { font-style: italic; color: var(--ink-2); white-space: nowrap; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .table-wrap { overflow-x: auto; }
+  .table-wrap { overflow-x: auto; container-type: inline-size; }
   /* Remedy Exchange 2.0: en rad per vare med kurve, pris og knapper */
-  .goods { margin-top: 8px; border-top: 1px solid var(--ink); }
+  .goods { container-type: inline-size; margin-top: 8px; border-top: 1px solid var(--ink); }
   .good { padding: 5px 0 6px; border-bottom: 1px dotted var(--ink-2); }
   .good .gtop { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; gap: 8px; align-items: center; }
   .good .gname { font-family: var(--f-head); font-size: 15px; display: flex; align-items: baseline; min-width: 0; }
   .good .gname span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .good .gname i { font-style: normal; margin-left: 4px; font-size: 12px; flex: none; }
-  .good .up { color: #4f8f5a; } .good .down { color: var(--blood); } .good .flat { color: var(--ink-2); }
+  .good .up { color: var(--up); } .good .down { color: var(--blood); } .good .flat { color: var(--ink-2); }
   .good svg.spark { width: 92px; height: 24px; display: block; }
+  @container (max-width: 292px) { .good .gtop { grid-template-columns: minmax(0, 1fr) 56px auto; } .good svg.spark { width: 56px; } }   /* smal boks: kurven gir plass til navnet */
   .good svg.spark polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
   .good svg.spark circle { fill: var(--brass); }
   .good .gprice { font-weight: 600; text-align: right; min-width: 54px; }
@@ -305,12 +311,14 @@
   /* Tabellen og boksen skal ikke skifte størrelse fra hånd til hånd: faste kolonner, navn som brytes eller kortes, og plass satt av til resultatene */
   table.payoff { border-collapse: collapse; font-size: 14px; margin-top: 8px; table-layout: fixed; width: 100%; max-width: 320px; cursor: help; }
   table.payoff th { font-family: var(--f-head); font-weight: 400; padding: 1px 8px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  table.payoff thead tr:first-child th:nth-child(1) { width: 34%; }
-  table.payoff thead tr:first-child th:nth-child(2) { width: 16%; }
+  table.payoff thead tr:first-child th:nth-child(1) { width: 32%; }
+  table.payoff thead tr:first-child th:nth-child(2) { width: 20%; }
   table.payoff thead th { height: 22px; }
   table.payoff tbody th:not(.who) { padding: 1px 4px; }
-  table.payoff tbody th.who { white-space: normal; line-height: 1.15; }
+  table.payoff tbody th.who { white-space: normal; line-height: 1.15; padding: 1px 2px; }
   table.payoff th.who { color: var(--blood); }
+  /* smal boks: lange navn over tabellen går over to linjer, og plassen er satt av for alle, så tabellen står stille */
+  @container (max-width: 292px) { table.payoff thead tr:first-child th { height: 36px; vertical-align: bottom; } table.payoff thead th.who { white-space: normal; line-height: 1.15; } }
   table.payoff td { border: 1px solid var(--ink); padding: 2px 4px; text-align: center; height: 24px; }
   table.payoff td.hit { background: var(--blood); color: var(--on-blood); }
   #pickHow { min-height: 1.4em; line-height: 1.4; margin-top: 4px; color: var(--ink); }
@@ -374,7 +382,7 @@
   .toil input { flex: 1; min-width: 0; accent-color: var(--blood); }
   .crack.wide svg { transform: scaleY(2.4); transform-origin: center; }
   .k[data-tip] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
-  .guide { border: 1px solid var(--rule); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--rule); margin-top: 8px; padding: 6px 10px 7px; height: 150px; overflow: hidden; display: flex; flex-direction: column; }
+  .guide { border: 1px solid var(--rule); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--rule); margin-top: 8px; padding: 6px 10px 7px; height: 158px; overflow: hidden; display: flex; flex-direction: column; }
   .guide .gh { font-family: var(--f-head); font-size: 13px; letter-spacing: .08em; text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 2px; margin-bottom: 4px; }
   /* Alkymisten står ved teksten i Apothecary's Notes (Kenneths ønske): det er han som gir hjelpetekstene */
   /* figuren og teksten er sentrert i området under overskriften (og ikke i hele boksen) */
@@ -393,7 +401,40 @@
     #log { height: 238px; }
     .mentor .pot { display: none; }
     #log .lead h3 { font-size: 18px; }
-    .guide { height: 132px; margin-top: 6px; }
+    .guide { margin-top: 6px; }
+  }
+  /* Apothecary's Notes har fast høyde, og den er satt etter den lengste hjelpeteksten: jo smalere avis, jo flere linjer */
+  @container (min-width: 345px) { .guide { height: 140px; } }
+  @container (max-width: 300px) { .guide { height: 178px; } }
+  @container (max-width: 280px) { .guide { height: 196px; } }
+
+  /* Forklaring nederst på skjermen når man trykker på et ord med en finger. Avisa ligger da ofte utenfor skjermen */
+  .tipbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 640px; display: flex; align-items: flex-start; gap: 8px; padding: 10px 6px calc(12px + env(safe-area-inset-bottom)) 16px; cursor: pointer;
+    background: #f2e8d0; color: #1c1915; border: 2px solid #1c1915; border-width: 3px 0 0; box-shadow: 0 -6px 18px rgba(0, 0, 0, .55); font-size: 18px; line-height: 1.35; }
+  .tipbar span { flex: 1; padding-top: 4px; }
+  .tipbar button { flex: none; width: 44px; height: 44px; padding: 0; font: 30px/1 var(--f-body); color: #1c1915; background: none; border: none; }
+
+  /* Fingre trenger større flater enn en mus: knappene blir høyere, og flaten rundt dem tar også imot trykk (til sammen 44 piksler) */
+  @media (max-width: 640px), (pointer: coarse) {
+    button:not(.link, .bill, .table, .seal) { position: relative; min-height: 38px; }
+    button:not(.link, .bill, .table, .seal)::after { content: ""; position: absolute; inset: -4px -1px; }
+    select { min-height: 44px; font-size: 16px; }   /* under 16 piksler zoomer iPhone inn på siden */
+    button.sm { min-width: 42px; font-size: 20px; }
+    button.x { min-width: 42px; font-size: 14px; }
+    .prow { flex-wrap: wrap; align-items: center; }
+    .prow .price { gap: 2px; margin-left: auto; }
+    .prow .price #price { min-width: 106px; }
+    .good .gbtn { width: 100%; font-size: 14px; }
+    .good .gbtn button { flex: 1; font-size: 14px; padding: 0 2px 1px; }
+    .toil input { height: 44px; }
+    button.link { position: relative; }
+    button.link::after { content: ""; position: absolute; inset: -5px -4px; }
+    .buyrow { row-gap: 9px; }
+    .buyrow + .sub { margin-top: 7px; }
+    .bubble button.link::after { inset: -9px -10px; }
+    .foot { gap: 26px 8px; }
+    .foot button.link { font-size: 15px; }
+    .foot button.link::after { inset: -13px -4px; }
   }
 
   .testbar { margin-top: 24px; border: 1px dashed var(--ink-2); padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -447,6 +488,7 @@
 </div>
 
 <div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="btnNotice" type="button">Got it</button></div>
+<div id="tipBar" class="tipbar" hidden><span id="tipText"></span><button type="button" aria-label="Close">×</button></div>
 
 <header class="top">
   <div class="mast">
@@ -476,7 +518,7 @@
           <div class="row"><span class="k">Potions sold per day</span><span class="v" id="avgSales">0</span></div>
         </div>
         <div class="row"><span class="k" data-tip="Potions brewed but not yet sold." tabindex="0">Potion inventory</span><span class="v" id="unsold">0</span></div>
-        <div class="row"><span class="k" data-tip="What customers pay for one potion. A lower price sells faster. Selling at a loss is allowed. Hold the arrows to change it quickly." tabindex="0">Price per potion</span><span class="v price"><button id="btnLower" class="sm" type="button" aria-label="Lower price">‹</button><span id="price">0</span><button id="btnRaise" class="sm" type="button" aria-label="Raise price">›</button></span></div>
+        <div class="row prow"><span class="k" data-tip="What customers pay for one potion. A lower price sells faster. Selling at a loss is allowed. Hold the arrows to change it quickly." tabindex="0">Price per potion</span><span class="v price"><button id="btnLower" class="sm" type="button" aria-label="Lower price">‹</button><span id="price">0</span><button id="btnRaise" class="sm" type="button" aria-label="Raise price">›</button></span></div>
         <div class="row"><span class="k" data-tip="How eager customers are to buy. A lower price and more advertising raise it." tabindex="0">Crowd appetite</span><span class="v"><span id="demand">0</span>%</span></div>
         <div class="scale" id="barsBox" hidden data-tip="A supply gauge. The needle points to Shortage when customers want more than you brew, and to Surplus when you brew more than they want. In the green, the price is right."><svg viewBox="0 0 220 122" aria-hidden="true"><defs><linearGradient id="brassG" x1="0" x2="1"><stop offset="0" stop-color="#7a5a22"/><stop offset=".45" stop-color="#e6c472"/><stop offset="1" stop-color="#8a6a2c"/></linearGradient><radialGradient id="faceG" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#f7f0dd"/><stop offset="1" stop-color="#ddd1b2"/></radialGradient></defs><path class="bezel" d="M14 108A96 96 0 0 1 206 108Z"/><path class="face" d="M22 108A88 88 0 0 1 198 108Z"/><rect class="foot" x="10" y="107" width="200" height="8" rx="2"/><path class="zone" d="M99.4 32.7A76 76 0 0 1 120.6 32.7"/><line class="tk" x1="45.0" y1="96.5" x2="31.2" y2="94.1"/><line class="tm" x1="42.3" y1="83.4" x2="34.8" y2="80.6"/><line class="tm" x1="47.6" y1="72.0" x2="40.7" y2="68.0"/><line class="tm" x1="54.8" y1="61.7" x2="48.7" y2="56.6"/><line class="tk" x1="67.6" y1="57.4" x2="58.6" y2="46.7"/><line class="tm" x1="74.0" y1="45.6" x2="70.0" y2="38.7"/><line class="tm" x1="85.4" y1="40.3" x2="82.6" y2="32.8"/><line class="tm" x1="97.5" y1="37.1" x2="96.1" y2="29.2"/><line class="tk" x1="110.0" y1="42.0" x2="110.0" y2="28.0"/><line class="tm" x1="122.5" y1="37.1" x2="123.9" y2="29.2"/><line class="tm" x1="134.6" y1="40.3" x2="137.4" y2="32.8"/><line class="tm" x1="146.0" y1="45.6" x2="150.0" y2="38.7"/><line class="tk" x1="152.4" y1="57.4" x2="161.4" y2="46.7"/><line class="tm" x1="165.2" y1="61.7" x2="171.3" y2="56.6"/><line class="tm" x1="172.4" y1="72.0" x2="179.3" y2="68.0"/><line class="tm" x1="177.7" y1="83.4" x2="185.2" y2="80.6"/><line class="tk" x1="175.0" y1="96.5" x2="188.8" y2="94.1"/><text class="lb" x="64" y="90">Shortage</text><text class="lb" x="156" y="90">Surplus</text><text class="mk" x="110" y="72">Supply &amp; Demand</text><g id="gaugeNeedle"><path class="needle" d="M108.6 108L110 38L111.4 108Z"/></g><circle class="cap" cx="110" cy="108" r="6.5"/></svg></div>
         <div class="act" data-tip="Each level raises demand by 10%. The cost doubles every time."><button id="btnSign" type="button">Advertise</button><span class="sub">Level <span id="signLvl">1</span> · <span id="signCost">0</span> gold</span></div>
@@ -621,7 +663,7 @@
 
       <section class="label" id="exchangeBox" hidden><div class="in">
         <h2>Remedy Exchange</h2>
-        <div class="act"><span data-tip="Deposit moves all your gold to the exchange. Withdraw brings the cash back to your purse. Cash Out sells every good at once."><button id="btnDeposit" type="button">Deposit</button> <button id="btnWithdraw" type="button">Withdraw</button> <button id="btnCashOut" type="button">Cash Out</button></span></div>
+        <div class="act"><span class="btns" data-tip="Deposit moves all your gold to the exchange. Withdraw brings the cash back to your purse. Cash Out sells every good at once."><button id="btnDeposit" type="button">Deposit</button> <button id="btnWithdraw" type="button">Withdraw</button> <button id="btnCashOut" type="button">Cash Out</button></span></div>
         <div class="row" style="margin-top: 6px"><span class="k" data-tip="Gold on the exchange, ready to buy goods with." tabindex="0">Cash</span><span class="v" id="bankroll">0</span></div>
         <div class="row"><span class="k" data-tip="What the goods you hold are worth at today’s prices. Goods your brokers hold count too." tabindex="0">In goods</span><span class="v" id="secTotal">0</span></div>
         <div class="row"><span class="k" data-tip="Cash plus goods at today’s prices. Total gain is how much more than you have put in." tabindex="0">Total</span><span class="v"><span id="portTotal">0</span> gold</span></div>
@@ -1660,8 +1702,9 @@
     const key = el.children.length + '|' + el.clientHeight + '|' + el.scrollHeight + '|' + Math.round(el.scrollTop);
     if (!force && key === boardKey) return;
     boardKey = key;
-    const limit = el.scrollTop + el.clientHeight - 6; let hidden = 0;
-    for (const c of el.children) if (c.offsetTop + 8 > limit) hidden++;
+    // stripa med teksten dekker de nederste 26 pikslene, så en lapp som bare stikker fram der, regnes som skjult
+    const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 4, limit = el.scrollTop + el.clientHeight - 26; let hidden = 0;
+    if (!end) for (const c of el.children) if (c.offsetTop + 8 > limit) hidden++;
     if (more) { more.hidden = hidden === 0; more.textContent = hidden ? `▾ ${hidden} more ${hidden === 1 ? 'note' : 'notes'} below` : ''; }
     if (wrap && wrap.classList) wrap.classList.toggle('scrolled', el.scrollTop > 4);
   };
@@ -1861,6 +1904,14 @@
     document.addEventListener('mouseout', e => { if (!e.relatedTarget) clearHelp(); });
     document.addEventListener('focusin', e => { const el = tipFor(e); if (el) setHelp(el); });
     document.addEventListener('focusout', clearHelp);
+    // Med finger: forklaringen kommer også i en stripe nederst, og blir stående til man trykker et annet sted. Trykk på selve knappene
+    // viser den ikke, for da ville den kommet ved hvert kjøp. Teksten ved siden av knappen gjør det
+    const showTip = text => { $('tipBar').hidden = !text; if (text) $('tipText').textContent = text; };
+    $('tipBar').onclick = () => showTip('');
+    document.addEventListener('pointerup', e => {
+      if (e.pointerType === 'mouse' || !e.target.closest || e.target.closest('#tipBar')) return;
+      const el = tipFor(e); showTip(el && !e.target.closest('button, select, input') ? el.dataset.tip : '');
+    });
   }
   // Testmodus: vises bare når lenken slutter på #test, som de skjulte juksekodene i Paperclips
   const CHEATS = {
