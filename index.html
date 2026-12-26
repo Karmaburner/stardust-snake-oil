@@ -702,6 +702,8 @@
     // investLevel = antall oppgraderinger kjøpt (de seks første er trinnene, resten er meglere), gainChance = markedsinnsikt fra megaprosjektene
     bankroll: 0, stocks: [], stockID: 0, ledger: 0, risk: 7, investLevel: 0, investCost: 100, gainChance: 0.5, sellDelay: 0, ex: null,
     // Travkupongen: som strategimotoren i Paperclips. PotatoCoin tilsvarer yomi
+    // hand: 0 = ingen, 1 = delt ut, 2 = spilles, så en betalt hånd ikke går tapt når siden lukkes
+    hand: 0,
     coin: 0, horses: ['random'], raceCost: 1000, coinBoost: 1, raceGrid: null, raceResults: null, lastRace: '', pick: -1, autoRace: 0, autoRaceOn: 1,
     // regnskapsføreren: faktisk inntekt per sekund de siste 10 sekundene, som RevTracker i Paperclips
     income: 0, incomeNow: 0, incomeTracker: [], avgRev: 0, avgSales: 0,
@@ -716,6 +718,8 @@
     chat: {},
     // A Helpful Poltergeist: 1 = han banker for deg i seansen, 0 = du banker selv
     seanceAuto: 0,
+    // betalingen for en seanse som er i gang, så man får den tilbake hvis siden lukkes midt i
+    seancePaid: null,
     // Fase 2: samme tall som Paperclips (matter, droner, fabrikker, strøm og svermen), med våre navn
     unused: 0, matter: 6e27, rawMagic: 0, diviners: 0, distillers: 0, works: 0, worksCost: 1e8,
     divRate: 26180337, disRate: 16180339, worksRate: 1e9, worksBoost: 1, droneBoost: 1,
@@ -755,7 +759,7 @@
   if (S.giftCost < 125000) S.giftCost = 125000;
   if (S.orbSpeed > 1.8) S.orbSpeed = 1.8;
   if (!Number.isFinite(S.coin)) S.coin = 0;   // ødelagt av feilen i Liar's Table som ble rettet 2026-12-26
-  if (S.flags.farm) { S.flags.dry = 1; S.flags.cracked = 1; }
+  if (S.flags.farm) { S.flags.dry = 1; if (!S.flags.paper) S.flags.cracked = 1; }   // paper: ekstrautgaven er ikke lest ennå, og sprekken kommer når den brettes sammen
   if (S.flags.farm && !S.flags.p2init) { S.flags.p2init = 1; if (!S.unused) S.unused = S.total; if (S.unused < 1.5e8) S.unused = 1.5e8; S.boys = 0; S.tractors = 0; S.level = 0; S.flags.exchange = 0; S.flags.bars = 0; }
   // Remedy Exchange 2.0: aksjene fra den gamle børsen selges til gjeldende verdi og legges i kontantene. Oppgraderingene beholdes.
   if (S.stocks && S.stocks.length) { S.bankroll += S.stocks.reduce((a, st) => a + (st.total || 0), 0); S.stocks = []; }
@@ -1031,6 +1035,7 @@
     const cost = seanceCost();
     if (seanceMoney() < cost) { seanceNote = S.flags.farm ? 'Not enough potions.' : 'Not enough gold.'; return; }
     if (S.flags.farm) S.unused -= cost; else S.funds = Math.round((S.funds - cost) * 100) / 100;
+    S.seancePaid = { cost, p2: S.flags.farm ? 1 : 0 };
     seanceAutoRun = !!(S.flags.poltergeist && S.seanceAuto);
     knocks = 0; seanceStart = performance.now() + (seanceAutoRun ? 0 : SEANCE_READY); seanceUntil = seanceStart + SEANCE_MS;
   };
@@ -1040,8 +1045,13 @@
     const mult = seanceMult(), gain = Math.round(knocks * dreamSpeed() / 16 * mult);
     S.dreams += gain;
     seanceNote = `${knocks} knocks${seanceAutoRun ? ' by the poltergeist' : ''}${mult > 1 ? ` × ${mult}` : ''}: +${num(gain)} inspiration`;
-    seanceUntil = 0; seanceAutoRun = false;
+    seanceUntil = 0; seanceAutoRun = false; S.seancePaid = null;
   };
+  if (S.seancePaid) {
+    const { cost, p2 } = S.seancePaid; S.seancePaid = null;
+    if (p2 && S.flags.farm) { S.unused += cost; seanceNote = 'Interrupted, your potions are back'; }
+    else if (!p2 && !S.flags.farm) { S.funds = Math.round((S.funds + cost) * 100) / 100; seanceNote = 'Interrupted, your gold is back'; }
+  }
   const drawSeance = () => {
     if (seanceUntil && performance.now() >= seanceUntil) endSeance();
     if (seanceAutoRun && seanceUntil) knocks = Math.min(SEANCE_MAX, Math.floor(Math.max(0, performance.now() - seanceStart) / 1000 * SEANCE_AUTO_PER_S));
@@ -1163,7 +1173,7 @@
     lastPass = p.pass;
     const d = Math.min(Math.abs(p.i - 5), Math.abs(p.i - 6));
     if (d > 1) {
-      const loss = Math.min(S.energy, 180 * S.cups);
+      const loss = Math.max(0, Math.min(S.energy + S.extraEnergy, 180 * S.cups));   // S.energy alene kan være under null rett etter et stort kjøp
       S.energy -= loss; S.orbSpeed = Math.max(0.6, S.orbSpeed / 1.08); S.orbStreak = 0;
       gazeNote = `(missed: −${num(loss)} mana · speed ${Math.round(S.orbSpeed * 100)}%)`;
       return;
@@ -1292,15 +1302,22 @@
   const exCashOut = () => {
     for (const g of S.ex.goods) { S.bankroll += (g.units + g.bunits) * exPrice(g) * (1 - exFee()); g.units = 0; g.bunits = 0; }
   };
-  // Tegningen av radene: bygges på nytt bare når antall åpne varer endres, og oppdateres ellers én gang i sekundet
-  let goodsKey = '', goodsDrawn = '';
+  // Tegningen av radene: de bygges bare på nytt når flere varer åpnes. Ellers byttes tallene én gang i sekundet, og knappene
+  // står i ro. Før ble alt tegnet på nytt hvert sekund, og skjedde det mens man trykket, forsvant klikket (funnet 2026-12-26)
+  let goodsKey = '', goodsShape = -1, goodsRows = [];
   const exSpark = g => {
     const n = exTele() ? EX_HIST : 60, h = g.hist.slice(-n);
-    if (h.length < 3) return '';
+    if (h.length < 3) return null;
     const mn = Math.min(...h), mx = Math.max(...h), r = mx - mn || 1;
-    const pts = h.map((v, k) => `${(k / (n - 1) * 92).toFixed(1)},${(22 - (v - mn) / r * 20).toFixed(1)}`).join(' ');
-    const last = pts.split(' ').pop().split(',');
-    return `<svg class="spark" viewBox="0 0 92 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><circle cx="${last[0]}" cy="${last[1]}" r="2"/></svg>`;
+    const pts = h.map((v, k) => `${(k / (n - 1) * 92).toFixed(1)},${(22 - (v - mn) / r * 20).toFixed(1)}`);
+    return { pts: pts.join(' '), last: pts[pts.length - 1].split(',') };
+  };
+  const buildGoods = open => {
+    const btn = (i, ex, s, text) => `<button type="button" class="sm" data-ex="${ex}" data-i="${i}" data-s="${s}">${text}</button>`;
+    $('goods').innerHTML = EXG.slice(0, open).map((def, i) => `<div class="good"><div class="gtop"><div class="gname"><span>${def.n}</span><i class="flat">▬</i></div>`
+      + '<svg class="spark" viewBox="0 0 92 24" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/><circle cx="0" cy="0" r="2"/></svg><div class="gprice"></div></div>'
+      + `<div class="gmid"><span class="gown"></span><span class="gbtn">Buy ${btn(i, 'buy', 0.1, '10%')}${btn(i, 'buy', 0.5, '50%')}${btn(i, 'buy', 1, 'All')}<span class="gap"></span>Sell ${btn(i, 'sell', 0.5, '½')}${btn(i, 'sell', 1, 'All')}</span></div></div>`).join('');
+    goodsRows = Array.from($('goods').children).map(row => ({ arrow: row.querySelector('i'), line: row.querySelector('polyline'), dot: row.querySelector('circle'), price: row.querySelector('.gprice'), own: row.querySelector('.gown'), btns: Array.from(row.querySelectorAll('button')) }));
   };
   const drawGoods = () => {
     if (!S.ex) return;
@@ -1308,17 +1325,17 @@
     const key = `${open}|${S.ex.t}|${tele}|${S.ex.goods.map(g => Math.round(g.units * 1e3) + ':' + Math.round(g.bunits * 1e3)).join(',')}|${Math.round(S.bankroll)}`;
     if (key === goodsKey) return;
     goodsKey = key;
-    let h = '';
-    EXG.slice(0, open).forEach((def, i) => {
-      const g = S.ex.goods[i], P = exPrice(g), have = g.units + g.bunits;
-      let arrow = '';
-      if (tele && g.hist.length > 12) { const d = P / g.hist[g.hist.length - 11] - 1; arrow = `<i class="${d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'}">${d > 0.005 ? '▲' : d < -0.005 ? '▼' : '▬'}</i>`; }
-      const buyOff = share => S.bankroll * share < 1 ? ' disabled' : '';   // under 1 gold blir det ikke noe kjøp, se exBuy
-      const own = have > 0 ? `${num(have * P)} gold${g.bunits > 0 ? ' (broker)' : ''}` : 'none';
-      h += `<div class="good"><div class="gtop"><div class="gname"><span>${def.n}</span>${arrow}</div>${exSpark(g)}<div class="gprice">${P >= 100 ? num(P) : P.toFixed(2)}</div></div>`
-        + `<div class="gmid"><span class="gown">${own}</span><span class="gbtn">Buy <button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.1"${buyOff(0.1)}>10%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.5"${buyOff(0.5)}>50%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="1"${buyOff(1)}>All</button><span class="gap"></span>Sell <button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="0.5"${g.units <= 0 ? ' disabled' : ''}>½</button><button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="1"${g.units <= 0 ? ' disabled' : ''}>All</button></span></div></div>`;
+    if (open !== goodsShape) { goodsShape = open; buildGoods(open); }
+    goodsRows.forEach((row, i) => {
+      const g = S.ex.goods[i], P = exPrice(g), have = g.units + g.bunits, trend = tele && g.hist.length > 12, sp = exSpark(g);
+      const d = trend ? P / g.hist[g.hist.length - 11] - 1 : 0;
+      row.arrow.hidden = !trend; row.arrow.className = d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'; row.arrow.textContent = d > 0.005 ? '▲' : d < -0.005 ? '▼' : '▬';
+      if (sp) { row.line.setAttribute('points', sp.pts); row.dot.setAttribute('cx', sp.last[0]); row.dot.setAttribute('cy', sp.last[1]); }
+      row.price.textContent = P >= 100 ? num(P) : P.toFixed(2);
+      row.own.textContent = have > 0 ? `${num(have * P)} gold${g.bunits > 0 ? ' (broker)' : ''}` : 'none';
+      // under 1 gold blir det ikke noe kjøp, se exBuy
+      row.btns.forEach(b => { b.disabled = b.dataset.ex === 'buy' ? S.bankroll * b.dataset.s < 1 : g.units <= 0; });
     });
-    if (h !== goodsDrawn) { goodsDrawn = h; $('goods').innerHTML = h; }
   };
   // Travløpet: samme regler som turneringene i Paperclips. Hestene løper heat to og to, 10 heat per par, og alle møter alle.
   // Før hvert heat velger begge innerbanen (1) eller ytterbanen (2). Tabellen sier hvor mange poeng hver får.
@@ -1351,7 +1368,7 @@
     const r = () => Math.ceil(Math.random() * 10);
     S.raceGrid = { aa: r(), ab: r(), ba: r(), bb: r() };
     S.raceResults = null; S.lastRace = '';
-    R.ready = true; seatAll(); R.round = 0; R.counter = 0;
+    R.ready = true; S.hand = 1; seatAll(); R.round = 0; R.counter = 0;
   };
   const payoff = (hm, vm) => { const g = S.raceGrid;
     if (hm === 1 && vm === 1) { R.scores[R.h] += g.aa; R.scores[R.v] += g.aa; }
@@ -1359,7 +1376,7 @@
     else if (hm === 2 && vm === 1) { R.scores[R.h] += g.ba; R.scores[R.v] += g.ab; }
     else { R.scores[R.h] += g.bb; R.scores[R.v] += g.bb; } };
   const finishRace = () => {
-    R.inProg = false;
+    R.inProg = false; S.hand = 0;
     // rangering som pickWinner i Paperclips: høyeste poeng først, ved likhet den som står først
     const order = [], temp = R.scores.map((_, i) => i);
     while (temp.length) { let best = 0, hi = 0; temp.forEach((idx, k) => { if (R.scores[idx] > hi) { hi = R.scores[idx]; best = k; } }); order.push(temp[best]); temp.splice(best, 1); }
@@ -1389,7 +1406,10 @@
     R.heat = 0; heat();
   };
   const raceStep = () => { if (R.heat < 10) heat(); else { R.round++; nextRound(); } };
-  const runRace = () => { if (!R.ready || R.inProg) return; seatAll(); R.ready = false; R.inProg = true; nextRound(); };
+  const runRace = () => { if (!R.ready || R.inProg) return; seatAll(); R.ready = false; R.inProg = true; S.hand = 2; nextRound(); };
+  // Ble siden lukket med en hånd på bordet, ligger den der fortsatt. Var den i gang, spilles den fra starten igjen
+  if (S.hand && S.raceGrid) { const playing = S.hand === 2; R.ready = true; seatAll(); if (playing) runRace(); }
+  else if (!S.raceResults) S.raceGrid = null;
   const horse = (id, energy, after) => ({ id: 'hest_' + id, title: 'A Seat for ' + HORSES[id].name, cost: { energy }, desc: HORSES[id].how,
     show: () => done(after), buy: () => { S.horses.push(id); S.raceCost += 1000; say(`${HORSES[id].name} pulls up a chair.`); } });
   // Slutten på fase 1 (Kenneths ønske: ikke likt Paperclips' blinkende ord). Vannet renner ut av måleren og kolben,
@@ -1399,27 +1419,30 @@
   // Sikring (avvik fra Paperclips): det trengs rundt 112 millioner eliksirer for å komme i gang i fase 2.
   // Har man mindre, fyller Ordenen opp til 150 millioner, så spillet ikke kan låse seg.
   const tithe = () => { const t = 1.5e8 - S.unused; if (t > 0) { S.unused += t; S.titheMsg = `The Order brings its tithe: ${big(t)} potions.`; } };
-  const endPhase = () => {
-    const day = Math.floor(S.t / 10) + 1, calm = calmMotion2();
-    S.flags.dry = 1; S.endDay = day; S.water = 0; $('flask').classList.toggle('still', false);
-    S.unused = S.total; S.boys = 0; S.tractors = 0; S.level = 0; S.flags.exchange = 0; S.flags.bars = 0; S.flags.p2init = 1;
-    tithe();
-    if (document.body) document.body.classList.add('ending');
-    const lines = document.querySelectorAll ? Array.from(document.querySelectorAll('#extra .nl')) : [];
+  const showExtra = delay => {
+    const calm = calmMotion2(), lines = document.querySelectorAll ? Array.from(document.querySelectorAll('#extra .nl')) : [];
     setTimeout(() => {
-      $('extraDay').textContent = num(day);
+      $('extraDay').textContent = num(S.endDay);
       lines.forEach(l => l.classList.remove('show'));
       $('extra').hidden = false;
       lines.forEach((l, k) => setTimeout(() => l.classList.add('show'), calm ? 0 : 1100 + k * 1300));
       setTimeout(() => { if ($('btnExtra').focus) $('btnExtra').focus(); }, calm ? 0 : 1100 + lines.length * 1300);
-    }, calm ? 0 : 2600);
+    }, calm ? 0 : delay);
+  };
+  const endPhase = () => {
+    S.flags.dry = 1; S.flags.paper = 1; S.endDay = Math.floor(S.t / 10) + 1; S.water = 0; $('flask').classList.toggle('still', false);
+    S.unused = S.total; S.boys = 0; S.tractors = 0; S.level = 0; S.flags.exchange = 0; S.flags.bars = 0; S.flags.p2init = 1;
+    tithe();
+    if (document.body) document.body.classList.add('ending');
+    showExtra(2600);
   };
   const foldPaper = () => {
-    $('extra').hidden = true; S.flags.cracked = 1;
+    $('extra').hidden = true; S.flags.cracked = 1; S.flags.paper = 0;
     const c = $('crack'); c.hidden = false; c.classList.toggle('opening', !calmMotion2());
     react('fold', 'Dry. All of it. And something down there is still thirsty.');
     update();
   };
+  if (S.flags.paper) showExtra(600);   // siden ble lukket før ekstrautgaven var lest
   const PROJECTS = [
     // Samme rekkefølge som i Paperclips der det finnes en motpart. Nye prosjekter legges nederst.
     { id: 'gjodsel', title: 'Copper Cauldrons', cost: { energy: 750 }, desc: 'Apprentices: 25% faster',
@@ -2153,7 +2176,7 @@
     }
     if (S.t % 10 === 0) calculateRev();
     if (R.inProg) raceStep();
-    if (S.autoRace && S.autoRaceOn && S.raceResults && !R.inProg && !R.ready) {
+    if (S.autoRace && S.autoRaceOn && !R.inProg && !R.ready) {
       R.timer++;
       if (R.timer >= 30 && S.energy + S.extraEnergy >= S.raceCost) { newRace(); runRace(); R.timer = 0; }
     }
