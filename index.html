@@ -50,6 +50,11 @@
   .extra-page .last { font-weight: 600; font-style: italic; font-size: 20px; margin-top: 16px; }
   .extra-page button { margin-top: 14px; }
   .elsewhere { z-index: 50; }
+  /* Beskjed om lagringen: følger med når man ruller, så den ikke kan overses, men dekker ikke spillet når den er lukket */
+  .notice { position: sticky; top: 6px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; max-width: 900px; margin: 0 auto 10px; padding: 8px 12px;
+    background: var(--paper); color: var(--ink); border: 3px solid var(--blood); font-size: 18px; line-height: 1.35; }
+  .notice span { flex: 1 1 240px; }
+  .notice button { font-size: 17px; padding: 4px 16px 5px; }
   .elsewhere p { font-size: 19px; margin: 6px 0; }
   .elsewhere button { font-size: 18px; padding: 4px 16px 5px; }
   /* Tutorial (Kenneths ønske): et lite hefte som forklarer starten, bare for den som vil ha det */
@@ -441,6 +446,8 @@
   </div>
 </div>
 
+<div id="notice" class="notice" role="alert" hidden><span id="noticeText"></span><button id="btnNotice" type="button">Got it</button></div>
+
 <header class="top">
   <div class="mast">
     <div class="crack" id="crack" hidden><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
@@ -742,14 +749,58 @@
     }
     return tabLost;
   };
-  const saveGame = () => { if (checkTab()) return; try { localStorage.setItem('potet-v3', JSON.stringify(S)); } catch (e) {} };
+  // Beskjeder om lagringen. Hver beskjed kan lukkes, og kommer da ikke igjen før siden åpnes på nytt
+  let noticeNow = '', noticeSeen = {};
+  const notice = text => { if (text === noticeNow || noticeSeen[text]) return; noticeNow = text; $('noticeText').textContent = text; $('notice').hidden = !text; };
+  $('btnNotice').onclick = () => { noticeSeen[noticeNow] = 1; noticeNow = ''; $('notice').hidden = true; };
+  const NOT_SAVED = 'Your game is not being saved. This browser is out of space or blocks saving, so your progress is lost when you close the page.';
+  // Lagringen, og en reservekopi som fornyes hvert minutt. Kan ikke lagringen leses, åpnes kopien, og den skadde blir tatt vare på
+  const SAVE = 'potet-v3', COPY = 'potet-v3-copy', DAMAGED = 'potet-v3-damaged';
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const drop = k => { try { localStorage.removeItem(k); } catch (e) {} };
+  let copiedAt = -Infinity;
+  const saveGame = () => {
+    if (checkTab()) return;
+    const raw = JSON.stringify(S);
+    let ok = put(SAVE, raw);
+    // er det fullt, er selve spillet viktigere enn kopien. Hjelper det ikke å fjerne den, legges den tilbake
+    if (!ok) { drop(DAMAGED); ok = put(SAVE, raw); }
+    if (!ok) { const copy = read(COPY); drop(COPY); ok = put(SAVE, raw); if (!ok && copy !== null) put(COPY, copy); }
+    if (!ok) notice(NOT_SAVED); else if (noticeNow === NOT_SAVED) notice('');
+    if (ok && performance.now() - copiedAt >= 60000 && put(COPY, raw)) copiedAt = performance.now();
+  };
+  const parse = raw => { try { const o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) && ('total' in o || 'done' in o || 'flags' in o) ? o : null; } catch (e) { return null; } };
+  // Hvert felt skal være av samme slag som i et nytt spill. Er ett ødelagt, begynner det på nytt, og resten beholdes
+  const sane = (old, base) => {
+    const r = Object.assign({}, base, old);
+    for (const k in base) {
+      const b = base[k], v = r[k];
+      if (b === null) continue;
+      if (typeof b === 'number') { if (!Number.isFinite(v)) r[k] = b; }
+      else if (Array.isArray(b)) { if (!Array.isArray(v)) r[k] = b; }
+      else if (typeof b === 'object') r[k] = v && typeof v === 'object' && !Array.isArray(v) ? sane(v, b) : b;
+      else if (typeof v !== typeof b) r[k] = b;
+    }
+    return r;
+  };
   $('btnHere').onclick = () => location.reload();
   let S = fresh();
-  try { const raw = localStorage.getItem('potet-v3'); if (raw) {
-      const old = JSON.parse(raw); S = Object.assign(fresh(), old);
+  {
+    const raw = read(SAVE); let old = parse(raw);
+    if (!old) {
+      old = parse(read(COPY));
+      if (raw !== null) put(DAMAGED, raw);
+      if (old) notice('Your last save could not be read, so the game opened a copy from about a minute earlier.');
+      else if (raw !== null) notice('Your saved game could not be read, so a new one has started.');
+    }
+    if (old) {
+      S = sane(old, fresh());
+      if (!(S.waterSupply > 0)) S.waterSupply = 1000;
       // tønnene kom 2026-12-26: den som er i gang fra før, får plass til vannet sitt og to tønner til
       if (!old.barrels) S.barrels = Math.max(3, Math.ceil(S.water / S.waterSupply) + 2);
-    } } catch (e) {}
+    }
+  }
   // regntønna er fjernet: gjør om virkningen i gamle lagringer
   if (S.milestones === 7 && S.total >= 1000000) S.milestones = 8;
   if (S.cups > 0) S.flags.coffee = 1;
@@ -758,7 +809,7 @@
   if (S.done.includes('duft') && !S.done.includes('band')) S.done.push('band');
   if (S.giftCost < 125000) S.giftCost = 125000;
   if (S.orbSpeed > 1.8) S.orbSpeed = 1.8;
-  if (!Number.isFinite(S.coin)) S.coin = 0;   // ødelagt av feilen i Liar's Table som ble rettet 2026-12-26
+  for (const k of ['rawMagic', 'matter', 'heat']) if (S[k] < 0) S[k] = 0;   // kunne komme under null før 2026-12-26
   if (S.flags.farm) { S.flags.dry = 1; if (!S.flags.paper) S.flags.cracked = 1; }   // paper: ekstrautgaven er ikke lest ennå, og sprekken kommer når den brettes sammen
   if (S.flags.farm && !S.flags.p2init) { S.flags.p2init = 1; if (!S.unused) S.unused = S.total; if (S.unused < 1.5e8) S.unused = 1.5e8; S.boys = 0; S.tractors = 0; S.level = 0; S.flags.exchange = 0; S.flags.bars = 0; }
   // Remedy Exchange 2.0: aksjene fra den gamle børsen selges til gjeldende verdi og legges i kontantene. Oppgraderingene beholdes.
@@ -1190,6 +1241,8 @@
   // selv når han vil. Hver vare har en «riktig verdi» som følger en syklus, og prisen trekkes mot den med litt støy. Det gir et mønster
   // man kan lese. Oppgraderinger åpner flere varer og senker kurtasjen, og meglere handler automatisk. Tallene er simulert mot dagens
   // motor i Paperclips (4,4 % per minutt ved start og 11,4 % med alt, for en spiller som følger en enkel regel).
+  // børsen lages på nytt hvis den er ødelagt i lagringen
+  if (S.ex && !(Array.isArray(S.ex.goods) && S.ex.goods.length === 8 && S.ex.goods.every(g => g && Number.isFinite(g.lnP) && Array.isArray(g.hist)))) S.ex = null;
   const EXG = [
     { n: 'Gold', F: 100, sig: 0.003, A: 0.08, T: 180 },
     { n: 'Silver', F: 40, sig: 0.005, A: 0.11, T: 180 },
@@ -1359,6 +1412,12 @@
     tft:      { name: 'Mirror Molly', how: 'Does to you what you did to her last hand', move: pos => pos === 1 ? R.vPrev : R.hPrev },
     beatlast: { name: 'Hindsight Hank', how: 'Plays whatever would have beaten your last move', move: pos => beatsLast(pos) },
   };
+  // rester etter NaN-feilen som ble rettet 2026-12-26, og et ødelagt bord: rydd, så neste hånd starter på vanlig vis
+  if (S.horses.some(h => !HORSES[h])) { S.horses = S.horses.filter(h => HORSES[h]); S.pick = -1; S.raceResults = null; S.hand = 0; }
+  if (!S.horses.length) S.horses = ['random'];
+  if (S.raceGrid && !['aa', 'ab', 'ba', 'bb'].every(k => Number.isFinite(S.raceGrid[k]))) { S.raceGrid = null; S.hand = 0; }
+  if (S.raceResults && !(Array.isArray(S.raceResults) && S.raceResults.every(x => x && S.horses[x.i] && Number.isFinite(x.score)))) S.raceResults = null;
+  if (/NaN/.test(S.lastRace)) S.lastRace = '';
   const horseName = i => HORSES[S.horses[i]].name;
   const hasBet = () => S.pick >= 0 && S.pick < S.horses.length;
   const drawHit = () => ['AA', 'AB', 'BA', 'BB'].forEach(k => $('cell' + k).classList.toggle('hit', R.inProg && R.hit === k));
