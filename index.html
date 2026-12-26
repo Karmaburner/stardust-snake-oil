@@ -49,6 +49,9 @@
   .extra-page .nl.show { opacity: 1; }
   .extra-page .last { font-weight: 600; font-style: italic; font-size: 20px; margin-top: 16px; }
   .extra-page button { margin-top: 14px; }
+  .elsewhere { z-index: 50; }
+  .elsewhere p { font-size: 19px; margin: 6px 0; }
+  .elsewhere button { font-size: 18px; padding: 4px 16px 5px; }
   /* Tutorial (Kenneths ønske): et lite hefte som forklarer starten, bare for den som vil ha det */
   .tut { text-align: left; max-width: 520px; max-height: calc(100vh - 32px); overflow-y: auto; }
   .tut .date, .tut h2, .tut .sub { text-align: center; }
@@ -428,6 +431,15 @@
   </div>
 </div>
 
+<div id="elsewhere" class="extra elsewhere" hidden role="alertdialog" aria-modal="true" aria-labelledby="elseHead" aria-describedby="elseText">
+  <div class="extra-page">
+    <div class="date">Stardust Snake Oil Inc.</div>
+    <h2 id="elseHead">Two Shops, One Alchemist</h2>
+    <p id="elseText">The game is open in another tab. This tab has stopped, so nothing gets overwritten.</p>
+    <button id="btnHere" type="button">Play here instead</button>
+  </div>
+</div>
+
 <header class="top">
   <div class="mast">
     <div class="crack" id="crack" hidden><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
@@ -704,6 +716,24 @@
     furnaces: 0, vaults: 0, heat: 0, powMod: 0, momentum: 0, heatSupply: 0, heatDemand: 0, tapRate: 0, distRate: 0, bottleRate: 0,
     bills: { diviners: 0, distillers: 0, furnaces: 0, vaults: 0, works: 0 }, toil: 0, gifts: 0, giftBits: 0, giftEta: 0, boredom: 0, bored: 0, boredMsg: 0, disorg: 0, sects: 0, sectMsg: 0, feastCost: 10000, orderStatus: ''
   });
+  // Bare én fane om gangen: den som ble åpnet sist, eier lagringen. Merket settes før lagringen leses, og en fane som ikke
+  // lenger eier merket, stopper spillet og lagrer ikke mer. Slik kan ikke en gammel fane skrive over en nyere.
+  // Virker ikke nettleserens lagring, er vakten av.
+  const TAB_KEY = 'ssoi-tab', tabId = Math.random().toString(36).slice(2) + performance.now();
+  let tabGuard = false, tabLost = false;
+  try { localStorage.setItem(TAB_KEY, tabId); tabGuard = true; } catch (e) {}
+  const checkTab = () => {
+    if (!tabGuard || tabLost) return tabLost;
+    let owner = null; try { owner = localStorage.getItem(TAB_KEY); } catch (e) {}
+    if (owner && owner !== tabId) {
+      tabLost = true; $('elsewhere').hidden = false;
+      document.querySelectorAll('.top, main, .foot').forEach(e => { e.inert = true; });   // heller ikke tastaturet når knappene bak
+      $('btnHere').focus();
+    }
+    return tabLost;
+  };
+  const saveGame = () => { if (checkTab()) return; try { localStorage.setItem('potet-v3', JSON.stringify(S)); } catch (e) {} };
+  $('btnHere').onclick = () => location.reload();
   let S = fresh();
   try { const raw = localStorage.getItem('potet-v3'); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
   // regntønna er fjernet: gjør om virkningen i gamle lagringer
@@ -2137,7 +2167,11 @@
   // Paperclips gjør ikke dette: der står spillet nesten stille når fanen ikke vises.
   const MAX_BEHIND = 10 * 60 * 1000;
   let last = performance.now(), behind = 0, ticks = 0, lastSave = last;
+  // Når fanen skjules, lagres det med en gang, så en ny fane starter der denne slapp
+  if (document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveGame(); else checkTab(); });
+  window.addEventListener('storage', e => { if (e.key === TAB_KEY) checkTab(); });
   setInterval(() => {
+    if (tabLost) return;
     const now = performance.now();
     behind = Math.min(behind + now - last, MAX_BEHIND); last = now;
     let slow = false;
@@ -2147,7 +2181,7 @@
     }
     $('total').textContent = bigTotal(S.total); $('unsold').textContent = num(S.unsold); $('water').textContent = S.flags.farm ? big(S.water) : num(S.water);
     if (slow) update(); else drawHit();
-    if (now - lastSave >= 5000) { lastSave = now; try { localStorage.setItem('potet-v3', JSON.stringify(S)); } catch (e) {} }
+    if (now - lastSave >= 5000) { lastSave = now; saveGame(); }
   }, 10);
 
   frontPage();
