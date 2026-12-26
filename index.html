@@ -50,6 +50,11 @@
   .extra-page .nl.show { opacity: 1; }
   .extra-page .last { font-weight: 600; font-style: italic; font-size: 20px; margin-top: 16px; }
   .extra-page button { margin-top: 14px; }
+  /* Kvitteringen er slutten på spillet foreløpig (Kenneths valg 2026-12-26). Den kan rulles på lave skjermer */
+  #receiptLink { display: flex; align-items: baseline; gap: 8px; }
+  .receipt { max-width: 440px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .extra-page .kv { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 5px 2px; border-bottom: 1px dotted var(--ink-2); font-size: clamp(16px, 5vw, 19px); text-align: left; }
+  .extra-page .kv b { font-weight: 600; text-align: right; }
   .elsewhere { z-index: 50; }
   /* Beskjed om lagringen: følger med når man ruller, så den ikke kan overses, men dekker ikke spillet når den er lukket */
   .notice { position: sticky; top: 6px; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; max-width: 900px; margin: 0 auto 10px; padding: 8px 12px;
@@ -461,6 +466,21 @@
   </div>
 </div>
 
+<div id="receipt" class="extra" hidden role="dialog" aria-modal="true" aria-labelledby="receiptHead">
+  <div class="extra-page receipt">
+    <div class="date">Stardust Snake Oil Inc. · Receipt</div>
+    <h2 id="receiptHead">Sold Out</h2>
+    <div class="nl kv"><span>Days in business</span><b id="receiptDays">1</b></div>
+    <div class="nl kv"><span>Potions brewed</span><b id="receiptPotions">0</b></div>
+    <div class="nl kv"><span>Water used</span><b>All of it</b></div>
+    <div class="nl kv"><span>Planets used</span><b>1</b></div>
+    <div class="nl kv"><span>Refunds</span><b>None</b></div>
+    <div class="nl kv"><span>Customers awake</span><b>1, very large</b></div>
+    <p class="nl last">You have reached the end, for now.<br>Chapter 3 is coming.</p>
+    <button id="btnReceiptClose" type="button" class="nl">Keep the receipt</button>
+  </div>
+</div>
+
 <div id="tutorial" class="extra" hidden role="dialog" aria-modal="true" aria-labelledby="tutHead">
   <div class="extra-page tut">
     <div class="date">Stardust Snake Oil Inc. · For new alchemists</div>
@@ -710,7 +730,7 @@
 </main>
 
 <footer class="foot">
-  <span>Stardust Snake Oil Inc.</span> · <button id="btnTutorial" class="link" type="button" data-tip="A short guide to getting started.">Tutorial</button> · <button id="btnTheme" class="link" type="button" data-tip="Switch between dark lamplight and light daylight.">Daylight</button> · <button id="btnReset" class="link" type="button">Start over</button>
+  <span>Stardust Snake Oil Inc.</span> · <button id="btnTutorial" class="link" type="button" data-tip="A short guide to getting started.">Tutorial</button> · <button id="btnTheme" class="link" type="button" data-tip="Switch between dark lamplight and light daylight.">Daylight</button> <span id="receiptLink" hidden>· <button id="btnReceipt" class="link" type="button" data-tip="Your receipt from the end of Chapter 2.">Receipt</button></span> · <button id="btnReset" class="link" type="button">Start over</button>
   <span class="sub" id="resetNote"></span>
 </footer>
 
@@ -768,6 +788,7 @@
     // A Helpful Poltergeist: 1 = han banker for deg i seansen, 0 = du banker selv
     seanceAuto: 0,
     // betalingen for en seanse som er i gang, så man får den tilbake hvis siden lukkes midt i
+    receipt: null,   // kvitteringen fra slutten: dag, antall potions, og om den er lest (open)
     seancePaid: null,
     // Fase 2: samme tall som Paperclips (matter, droner, fabrikker, strøm og svermen), med våre navn
     unused: 0, matter: 6e27, rawMagic: 0, diviners: 0, distillers: 0, works: 0, worksCost: 1e8,
@@ -1521,15 +1542,28 @@
   // Sikring (avvik fra Paperclips): det trengs rundt 112 millioner eliksirer for å komme i gang i fase 2.
   // Har man mindre, fyller Ordenen opp til 150 millioner, så spillet ikke kan låse seg.
   const tithe = () => { const t = 1.5e8 - S.unused; if (t > 0) { S.unused += t; S.titheMsg = `The Order brings its tithe: ${big(t)} potions.`; } };
-  const showExtra = delay => {
-    const calm = calmMotion2(), lines = document.querySelectorAll ? Array.from(document.querySelectorAll('#extra .nl')) : [];
+  // en side over hele skjermen, der linjene kommer én etter én. pace 0 viser alt med en gang
+  const unfold = (id, btn, delay, pace, wanted) => {
+    const calm = calmMotion2() || !pace, lines = document.querySelectorAll ? Array.from(document.querySelectorAll(`#${id} .nl`)) : [];
     setTimeout(() => {
-      $('extraDay').textContent = num(S.endDay);
+      if (!wanted()) return;
       lines.forEach(l => l.classList.remove('show'));
-      $('extra').hidden = false;
-      lines.forEach((l, k) => setTimeout(() => l.classList.add('show'), calm ? 0 : 1100 + k * 1300));
-      setTimeout(() => { if ($('btnExtra').focus) $('btnExtra').focus(); }, calm ? 0 : 1100 + lines.length * 1300);
+      $(id).hidden = false;
+      lines.forEach((l, k) => setTimeout(() => l.classList.add('show'), calm ? 0 : 1100 + k * pace));
+      setTimeout(() => { if ($(btn).focus) $(btn).focus({ preventScroll: true }); }, calm ? 0 : 1100 + lines.length * pace);
     }, calm ? 0 : delay);
+  };
+  const showExtra = delay => unfold('extra', 'btnExtra', delay, 1300, () => { $('extraDay').textContent = num(S.endDay); return true; });
+  // Slutten på spillet foreløpig: en kvittering med spillerens egne tall. Den kommer igjen til den er lest, og kan åpnes senere fra bunnlinja
+  const showReceipt = (delay, pace) => unfold('receipt', 'btnReceiptClose', delay, pace, () => {
+    if (!S.receipt) return false;
+    $('receiptDays').textContent = num(S.receipt.day); $('receiptPotions').textContent = bigTotal(S.receipt.total); return true;
+  });
+  const keepReceipt = () => { $('receipt').hidden = true; if (S.receipt) S.receipt.open = 0; update(); };
+  // etter hjertet står alt arbeid stille, så tallene per dag skal ikke henge igjen
+  const theEnd = () => {
+    S.tapRate = S.distRate = S.bottleRate = S.heatSupply = S.heatDemand = 0; S.orderStatus = 'Keeping watch';
+    const r = S.receipt; if (!(r && Number.isFinite(r.day) && Number.isFinite(r.total))) S.receipt = { day: Math.floor(S.t / 10) + 1, total: S.total, open: 1 };
   };
   const endPhase = () => {
     S.flags.dry = 1; S.flags.paper = 1; S.endDay = Math.floor(S.t / 10) + 1; S.water = 0; $('flask').classList.toggle('still', false);
@@ -1545,6 +1579,7 @@
     update();
   };
   if (S.flags.paper) showExtra(600);   // siden ble lukket før ekstrautgaven var lest
+  if (S.flags.heart) { theEnd(); if (S.receipt.open) showReceipt(600, 550); } else S.receipt = null;   // de som fant hjertet før kvitteringen kom, får den også
   const PROJECTS = [
     // Samme rekkefølge som i Paperclips der det finnes en motpart. Nye prosjekter legges nederst.
     { id: 'gjodsel', title: 'Copper Cauldrons', cost: { energy: 750 }, desc: 'Apprentices: 25% faster',
@@ -1687,9 +1722,9 @@
       show: () => S.diviners + S.distillers >= 200, buy: () => { S.flags.pray = 1; say('The Order kneels. Prayer is also a kind of work.'); } },
     { id: 'heart', gild: true, title: 'The Heart Beneath', cost: { energy: 120000, heat: 10000000, pot: 5e27 }, desc: 'Dig to the place where all the ley lines meet',
       show: () => S.flags.farm && S.matter <= 0, buy: () => {
-        S.flags.heart = 1; $('crack').classList.toggle('wide', true);
+        S.flags.heart = 1; theEnd(); showReceipt(2600, 550);
         say('The Order digs to where the ley lines meet.'); say('Something vast turns over in its sleep.');
-        say('Its heart is beating. It is the size of the world.'); say('End of demo. Phase 3 is coming.');
+        say('Its heart is beating. It is the size of the world.'); say('You have reached the end, for now. Chapter 3 is coming.');
         say(`Day ${num(Math.floor(S.t / 10) + 1)}: the heart was found.`);
       } },
   ];
@@ -1951,6 +1986,7 @@
   window.addEventListener('hashchange', showTest); showTest();
   $('btnCoffee').onclick = () => { coffeeBreak(); update(); };
   $('btnExtra').onclick = foldPaper;
+  $('btnReceiptClose').onclick = keepReceipt; $('btnReceipt').onclick = () => showReceipt(0, 0);
   const openTutorial = () => { $('tutorial').hidden = false; if ($('btnTutClose').focus) $('btnTutClose').focus(); };
   const closeTutorial = () => { $('tutorial').hidden = true; if ($('btnTutorial').focus) $('btnTutorial').focus(); };
   $('btnTutorial').onclick = () => { if (!S.flags.farm) { S.guide.off = 0; S.guide.recall = 1; } openTutorial(); update(); };
@@ -1974,7 +2010,7 @@
   $('btnFeast').onclick = () => { if (S.dreams < S.feastCost) return; S.dreams -= S.feastCost; S.feastCost += 10000; S.bored = 0; S.boredom = 0; S.boredMsg = 0; say('The Order feasts. For now, it is content.'); update(); };
   $('btnReunite').onclick = () => { if (S.coin < 5000) return; S.coin -= 5000; S.sects = 0; S.disorg = 0; S.sectMsg = 0; say('The sects are reunited. The Order speaks with one voice again.'); update(); };
   if (S.flags.dry) { $('flask').classList.toggle('still', true); $('flask').classList.toggle('drained', true); }
-  if (document.addEventListener) document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('extra').hidden) foldPaper(); if (e.key === 'Escape' && !$('tutorial').hidden) closeTutorial(); });
+  if (document.addEventListener) document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('extra').hidden) foldPaper(); if (e.key === 'Escape' && !$('receipt').hidden) keepReceipt(); if (e.key === 'Escape' && !$('tutorial').hidden) closeTutorial(); });
   $('btnSeance').onclick = () => { beginSeance(); update(); };
   // bankene telles når knappen trykkes ned, så raske klikk ikke går tapt. Tastaturet teller bare ett bank per trykk
   $('btnSeanceAuto').onclick = () => { if (seanceUntil) return; S.seanceAuto = S.seanceAuto ? 0 : 1; update(); };
@@ -2059,7 +2095,8 @@
     $('btnWater').disabled = S.flags.dry || S.funds < S.waterCost || !waterRoom();
     $('waterEmpty').textContent = S.flags.dry ? '(the wells are dry)' : S.water < S.waterPerPotato ? '(empty)' : '';
     $('flask').classList.toggle('drained', !!S.flags.dry);
-    $('crack').hidden = !S.flags.cracked;
+    $('crack').hidden = !S.flags.cracked; $('crack').classList.toggle('wide', !!S.flags.heart);
+    $('receiptLink').hidden = !S.receipt;
     // fase 2: butikken og pengene er borte, eliksirene er valutaen, og jorda tappes
     const p2 = !!S.flags.farm;
     $('shopBox').hidden = p2;
@@ -2085,7 +2122,7 @@
     const nextUp = S.works < 10 ? 10 : S.works < 20 ? 20 : S.works < 50 ? 50 : 0;
     $('worksNext').textContent = nextUp ? `Next upgrade at ${nextUp} works` : '';
     $('powerBox').hidden = !(p2 && S.flags.power);
-    $('perf').textContent = S.works + S.diviners + S.distillers ? num(Math.round(S.powMod * 100)) : '0';
+    $('perf').textContent = S.works + S.diviners + S.distillers && !S.flags.heart ? num(Math.round(S.powMod * 100)) : '0';
     $('heatUp').textContent = big(S.heatSupply); $('heatDown').textContent = big(S.heatDemand);
     $('heatStored').textContent = big(S.heat); $('heatCap').textContent = big(S.vaults * 10000);
     $('heatGauge').style.width = (S.vaults ? Math.min(100, S.heat / (S.vaults * 10000) * 100) : 0).toFixed(1) + '%';
