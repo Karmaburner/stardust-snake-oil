@@ -559,7 +559,7 @@
 
       <section class="label" id="coffeeBox" hidden><div class="in">
         <h2>Crystal Ball</h2>
-        <div data-tip="Gaze when the light reaches one of the two marked orbs. The orb beside them gives half, and a miss costs mana. Hits speed the light up, misses slow it down. Ten perfect gazes in a row freeze it for five seconds.">
+        <div data-tip="Gaze when the light reaches a marked orb. The orb beside them gives half, and a miss costs mana. Hits speed the light up, misses slow it down. Ten perfect gazes in a row freeze it. When your mana is full, you gain less, and the extra soon fades.">
           <div class="orbs" id="cups"></div>
           <div class="gazerow"><button id="btnCoffee" type="button">Gaze</button><span class="sub" id="coffeeNote"></span></div>
         </div>
@@ -1142,21 +1142,23 @@
       o.querySelector('.glow').style.opacity = d === 0 ? '1' : '0';
     });
   };
+  // Gir tilbake hvor mye man faktisk fikk, for det er mindre enn qq når manaen er full
   const addMana = qq => {
     // over taket dempes overskuddet og forsvinner etter 8 sekunder, som tempOps i Paperclips
-    const buffer = energyMax() - S.energy;
+    const buffer = energyMax() - S.energy, before = S.energy + S.extraEnergy;
     if (qq > buffer) {
       const damper = S.extraEnergy / 100 + 5;
       S.extraEnergy = Math.max(0, S.extraEnergy + Math.ceil(qq / damper) - buffer);
       qq = buffer; S.fade = 0.1; S.fadeTimer = 0;
     }
     S.energy += qq;
+    return S.energy + S.extraEnergy - before;
   };
   const streakText = () => S.orbStreak ? ` · streak ${S.orbStreak}/10` : '';
   const coffeeBreak = () => {
     if (!S.cups) { gazeNote = '(polish an orb first)'; return; }
     const p = lightPos();
-    if (p.frozen) { const qq = 90 * S.cups; freezeGain += qq; addMana(qq); return; }
+    if (p.frozen) { freezeGain += addMana(90 * S.cups); return; }
     if (p.pass === lastPass) { gazeNote = '(wait for the next pass)'; return; }
     lastPass = p.pass;
     const d = Math.min(Math.abs(p.i - 5), Math.abs(p.i - 6));
@@ -1168,8 +1170,9 @@
     }
     const qq = (d === 0 ? 360 : 180) * S.cups;
     if (d === 0) { S.orbSpeed = Math.min(1.8, S.orbSpeed * 1.04); S.orbStreak++; } else S.orbStreak = 0;
-    gazeNote = `(${d === 0 ? 'perfect' : 'close'}: +${num(qq)} mana · speed ${Math.round(S.orbSpeed * 100)}%${streakText()})`;
-    addMana(qq);
+    // sa før +1,440 også når manaen var full og man bare fikk 288 (funnet av Saša 2026-11-14)
+    const got = addMana(qq);
+    gazeNote = `(${d === 0 ? 'perfect' : 'close'}${got < qq ? ', mana full' : ''}: +${num(got)} mana · speed ${Math.round(S.orbSpeed * 100)}%${streakText()})`;
     if (S.orbStreak >= 10) { S.orbStreak = 0; freezeUntil = performance.now() + 5000; freezeGain = 0; gazeNote = ''; }
   };
   // Potetbørsen: samme regler som investeringsmotoren i Paperclips. Terminene får navn etter potetsorter
@@ -1310,9 +1313,10 @@
       const g = S.ex.goods[i], P = exPrice(g), have = g.units + g.bunits;
       let arrow = '';
       if (tele && g.hist.length > 12) { const d = P / g.hist[g.hist.length - 11] - 1; arrow = `<i class="${d > 0.005 ? 'up' : d < -0.005 ? 'down' : 'flat'}">${d > 0.005 ? '▲' : d < -0.005 ? '▼' : '▬'}</i>`; }
+      const buyOff = share => S.bankroll * share < 1 ? ' disabled' : '';   // under 1 gold blir det ikke noe kjøp, se exBuy
       const own = have > 0 ? `${num(have * P)} gold${g.bunits > 0 ? ' (broker)' : ''}` : 'none';
       h += `<div class="good"><div class="gtop"><div class="gname"><span>${def.n}</span>${arrow}</div>${exSpark(g)}<div class="gprice">${P >= 100 ? num(P) : P.toFixed(2)}</div></div>`
-        + `<div class="gmid"><span class="gown">${own}</span><span class="gbtn">Buy <button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.1"${S.bankroll < 1 ? ' disabled' : ''}>10%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.5"${S.bankroll < 1 ? ' disabled' : ''}>50%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="1"${S.bankroll < 1 ? ' disabled' : ''}>All</button><span class="gap"></span>Sell <button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="0.5"${g.units <= 0 ? ' disabled' : ''}>½</button><button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="1"${g.units <= 0 ? ' disabled' : ''}>All</button></span></div></div>`;
+        + `<div class="gmid"><span class="gown">${own}</span><span class="gbtn">Buy <button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.1"${buyOff(0.1)}>10%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="0.5"${buyOff(0.5)}>50%</button><button type="button" class="sm" data-ex="buy" data-i="${i}" data-s="1"${buyOff(1)}>All</button><span class="gap"></span>Sell <button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="0.5"${g.units <= 0 ? ' disabled' : ''}>½</button><button type="button" class="sm" data-ex="sell" data-i="${i}" data-s="1"${g.units <= 0 ? ' disabled' : ''}>All</button></span></div></div>`;
     });
     if (h !== goodsDrawn) { goodsDrawn = h; $('goods').innerHTML = h; }
   };
@@ -1875,6 +1879,8 @@
     S = fresh(); resetArmed = false; $('resetNote').textContent = ''; R.inProg = R.ready = false;   // en hånd ved Liar's Table avbrytes
     Object.values(projEls).forEach(b => b.remove()); for (const k in projEls) delete projEls[k];
     news.length = 0; frontPage(); update();
+    // last siden på nytt, så ingenting henger igjen fra det gamle spillet (valgt løgner, en påbegynt seanse, Toil-glideren)
+    saveGame(); location.reload();
   };
 
   let scaleAngle = 0;
@@ -2077,7 +2083,7 @@
       let xd = demand - supply;
       if (S.heat > 0) {
         if (S.heat >= xd) { if (S.momentum) S.powMod += .0005; S.heat -= xd; }
-        else { xd -= S.heat; S.heat = 0; S.powMod = (supply - xd) / demand; }
+        else { xd -= S.heat; S.heat = 0; S.powMod = (demand - xd) / demand; }   // det som er dekket. Paperclips bruker supply - xd, som kan bli negativt
       } else S.powMod = supply / demand;
     }
     S.heatSupply = supply * 100; S.heatDemand = demand * 100;
@@ -2176,7 +2182,7 @@
         S.fadeTimer++;
         if (S.fadeTimer > 80) S.fade += 4.677;
         S.extraEnergy = Math.max(0, Math.round(S.extraEnergy - S.fade));
-        if (S.extraEnergy + S.energy < energyMax()) { S.energy += S.extraEnergy; S.extraEnergy = 0; }
+        if (S.extraEnergy + S.energy < energyMax()) { S.energy = Math.max(0, S.energy + S.extraEnergy); S.extraEnergy = 0; }   // et stort kjøp kan ha brukt av overskuddet
       }
       const total = S.energy + S.extraEnergy;
       if (total < energyMax()) S.energy += Math.min(S.spirit, energyMax() - total);
