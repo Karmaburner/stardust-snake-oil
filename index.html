@@ -1049,8 +1049,8 @@
   };
   if (S.seancePaid) {
     const { cost, p2 } = S.seancePaid; S.seancePaid = null;
-    if (p2 && S.flags.farm) { S.unused += cost; seanceNote = 'Interrupted, your potions are back'; }
-    else if (!p2 && !S.flags.farm) { S.funds = Math.round((S.funds + cost) * 100) / 100; seanceNote = 'Interrupted, your gold is back'; }
+    if (p2) S.unused += cost; else S.funds = Math.round((S.funds + cost) * 100) / 100;
+    seanceNote = `Interrupted, your ${p2 ? 'potions are' : 'gold is'} back`;
   }
   const drawSeance = () => {
     if (seanceUntil && performance.now() >= seanceUntil) endSeance();
@@ -1360,6 +1360,7 @@
     beatlast: { name: 'Hindsight Hank', how: 'Plays whatever would have beaten your last move', move: pos => beatsLast(pos) },
   };
   const horseName = i => HORSES[S.horses[i]].name;
+  const hasBet = () => S.pick >= 0 && S.pick < S.horses.length;
   const drawHit = () => ['AA', 'AB', 'BA', 'BB'].forEach(k => $('cell' + k).classList.toggle('hit', R.inProg && R.hit === k));
   const seatAll = () => { R.n = S.horses.length; R.scores = S.horses.map(() => 0); R.rounds = R.n * R.n; };
   const newRace = () => {
@@ -2024,7 +2025,7 @@
         sel.innerHTML = '<option value="-1">Pick a liar</option>' + S.horses.slice(0, seated).map((id, i) => `<option value="${i}">${HORSES[id].name}</option>`).join('');
         sel.value = String(S.pick);
       }
-      $('pickHow').textContent = S.pick >= 0 && S.pick < S.horses.length ? HORSES[S.horses[S.pick]].how + '.' : 'Every liar has a way of playing.';
+      $('pickHow').textContent = hasBet() ? HORSES[S.horses[S.pick]].how + '.' : 'Every liar has a way of playing.';
       const g = S.raceGrid;
       $('cellAA').textContent = g ? `${g.aa} : ${g.aa}` : ''; $('cellAB').textContent = g ? `${g.ab} : ${g.ba}` : '';
       $('cellBA').textContent = g ? `${g.ba} : ${g.ab}` : ''; $('cellBB').textContent = g ? `${g.bb} : ${g.bb}` : '';
@@ -2036,7 +2037,7 @@
       $('coin').textContent = num(S.coin); $('raceCost').textContent = num(S.raceCost);
       $('btnRun').disabled = !R.ready || R.inProg;
       $('btnNewRace').disabled = R.inProg || R.ready || S.energy + S.extraEnergy < S.raceCost;
-      $('autoRaceBox').hidden = !S.autoRace; $('autoRaceStatus').textContent = S.autoRaceOn ? 'ON' : 'OFF';
+      $('autoRaceBox').hidden = !S.autoRace; $('autoRaceStatus').textContent = !S.autoRaceOn ? 'OFF' : hasBet() ? 'ON' : 'ON · waiting for your bet';
     }
     if (S.flags.exchange) {
       if (!S.ex) exInit();
@@ -2176,7 +2177,8 @@
     }
     if (S.t % 10 === 0) calculateRev();
     if (R.inProg) raceStep();
-    if (S.autoRace && S.autoRaceOn && !R.inProg && !R.ready) {
+    // han venter til man har satset, ellers brukes manaen uten at man kan vinne noe (Kenneths valg 2026-12-26)
+    if (S.autoRace && S.autoRaceOn && hasBet() && !R.inProg && !R.ready) {
       R.timer++;
       if (R.timer >= 30 && S.energy + S.extraEnergy >= S.raceCost) { newRace(); runRace(); R.timer = 0; }
     }
