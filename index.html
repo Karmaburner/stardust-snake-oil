@@ -754,6 +754,7 @@
   if (S.done.includes('duft') && !S.done.includes('band')) S.done.push('band');
   if (S.giftCost < 125000) S.giftCost = 125000;
   if (S.orbSpeed > 1.8) S.orbSpeed = 1.8;
+  if (!Number.isFinite(S.coin)) S.coin = 0;   // ødelagt av feilen i Liar's Table som ble rettet 2026-12-26
   if (S.flags.farm) { S.flags.dry = 1; S.flags.cracked = 1; }
   if (S.flags.farm && !S.flags.p2init) { S.flags.p2init = 1; if (!S.unused) S.unused = S.total; if (S.unused < 1.5e8) S.unused = 1.5e8; S.boys = 0; S.tractors = 0; S.level = 0; S.flags.exchange = 0; S.flags.bars = 0; }
   // Remedy Exchange 2.0: aksjene fra den gamle børsen selges til gjeldende verdi og legges i kontantene. Oppgraderingene beholdes.
@@ -1317,7 +1318,9 @@
   };
   // Travløpet: samme regler som turneringene i Paperclips. Hestene løper heat to og to, 10 heat per par, og alle møter alle.
   // Før hvert heat velger begge innerbanen (1) eller ytterbanen (2). Tabellen sier hvor mange poeng hver får.
-  const R = { inProg: false, ready: false, hMove: 1, vMove: 1, hPrev: 1, vPrev: 1, h: 0, v: 0, round: 0, rounds: 0, counter: 0, heat: 0, scores: [], hit: null, hitLeft: 0, timer: 0 };
+  // n = hvor mange som sitter ved bordet i hånden. En som setter seg midt i en hånd, er med fra neste. Ellers fikk den
+  // ingen poengsum, og Arcane Tokens ble NaN for den som satset på den (funnet av Kenneth 2026-12-26)
+  const R = { n: 0, inProg: false, ready: false, hMove: 1, vMove: 1, hPrev: 1, vPrev: 1, h: 0, v: 0, round: 0, rounds: 0, counter: 0, heat: 0, scores: [], hit: null, hitLeft: 0, timer: 0 };
   const biggest = () => { const g = S.raceGrid;
     if (g.aa >= g.ab && g.aa >= g.ba && g.aa >= g.bb) return 1;
     if (g.ab >= g.aa && g.ab >= g.ba && g.ab >= g.bb) return 2;
@@ -1337,13 +1340,14 @@
   };
   const horseName = i => HORSES[S.horses[i]].name;
   const drawHit = () => ['AA', 'AB', 'BA', 'BB'].forEach(k => $('cell' + k).classList.toggle('hit', R.inProg && R.hit === k));
+  const seatAll = () => { R.n = S.horses.length; R.scores = S.horses.map(() => 0); R.rounds = R.n * R.n; };
   const newRace = () => {
     if (R.inProg || R.ready || S.energy + S.extraEnergy < S.raceCost) return;
     S.energy -= S.raceCost;
     const r = () => Math.ceil(Math.random() * 10);
     S.raceGrid = { aa: r(), ab: r(), ba: r(), bb: r() };
     S.raceResults = null; S.lastRace = '';
-    R.ready = true; R.scores = S.horses.map(() => 0); R.round = 0; R.rounds = S.horses.length * S.horses.length; R.counter = 0;
+    R.ready = true; seatAll(); R.round = 0; R.counter = 0;
   };
   const payoff = (hm, vm) => { const g = S.raceGrid;
     if (hm === 1 && vm === 1) { R.scores[R.h] += g.aa; R.scores[R.v] += g.aa; }
@@ -1353,11 +1357,11 @@
   const finishRace = () => {
     R.inProg = false;
     // rangering som pickWinner i Paperclips: høyeste poeng først, ved likhet den som står først
-    const order = [], temp = S.horses.map((_, i) => i);
+    const order = [], temp = R.scores.map((_, i) => i);
     while (temp.length) { let best = 0, hi = 0; temp.forEach((idx, k) => { if (R.scores[idx] > hi) { hi = R.scores[idx]; best = k; } }); order.push(temp[best]); temp.splice(best, 1); }
     S.raceResults = order.map(i => ({ i, score: R.scores[i] }));
-    if (S.pick >= 0 && S.pick < S.horses.length) {
-      const beaten = S.horses.length - order.indexOf(S.pick) - 1;
+    if (S.pick >= 0 && S.pick < R.n) {
+      const beaten = R.n - order.indexOf(S.pick) - 1;
       const gain = R.scores[S.pick] * S.coinBoost * Math.max(1, beaten);
       S.coin += gain;
       S.lastRace = `${horseName(S.pick)} won ${num(R.scores[S.pick])} chips and fleeced ${beaten} ${beaten === 1 ? 'rival' : 'rivals'}. +${num(gain)} Arcane Tokens`;
@@ -1374,14 +1378,14 @@
     R.hit = (R.hMove === 1 ? 'A' : 'B') + (R.vMove === 1 ? 'A' : 'B'); R.hitLeft = 5;
   };
   const nextRound = () => {
-    const n = S.horses.length;
+    const n = R.n;
     if (R.round >= R.rounds) return finishRace();
     if (R.round < n) { R.h = 0; R.v = R.round; }
     else { R.counter++; if (R.counter >= n) R.counter -= n; R.h = Math.floor(R.round / n); R.v = R.counter; }
     R.heat = 0; heat();
   };
   const raceStep = () => { if (R.heat < 10) heat(); else { R.round++; nextRound(); } };
-  const runRace = () => { if (!R.ready || R.inProg) return; R.ready = false; R.inProg = true; nextRound(); };
+  const runRace = () => { if (!R.ready || R.inProg) return; seatAll(); R.ready = false; R.inProg = true; nextRound(); };
   const horse = (id, energy, after) => ({ id: 'hest_' + id, title: 'A Seat for ' + HORSES[id].name, cost: { energy }, desc: HORSES[id].how,
     show: () => done(after), buy: () => { S.horses.push(id); S.raceCost += 1000; say(`${HORSES[id].name} pulls up a chair.`); } });
   // Slutten på fase 1 (Kenneths ønske: ikke likt Paperclips' blinkende ord). Vannet renner ut av måleren og kolben,
@@ -1868,7 +1872,7 @@
       return;
     }
     clearTimeout(resetTimer);
-    S = fresh(); resetArmed = false; $('resetNote').textContent = '';
+    S = fresh(); resetArmed = false; $('resetNote').textContent = ''; R.inProg = R.ready = false;   // en hånd ved Liar's Table avbrytes
     Object.values(projEls).forEach(b => b.remove()); for (const k in projEls) delete projEls[k];
     news.length = 0; frontPage(); update();
   };
@@ -1986,8 +1990,9 @@
     $('raceBox').hidden = !S.flags.race;
     if (S.flags.race) {
       const sel = $('horsePick');
-      if (sel.options.length !== S.horses.length + 1) {
-        sel.innerHTML = '<option value="-1">Pick a liar</option>' + S.horses.map((id, i) => `<option value="${i}">${HORSES[id].name}</option>`).join('');
+      const seated = R.inProg ? R.n : S.horses.length;   // den som setter seg midt i en hånd, kan velges når hånden er ferdig
+      if (sel.options.length !== seated + 1) {
+        sel.innerHTML = '<option value="-1">Pick a liar</option>' + S.horses.slice(0, seated).map((id, i) => `<option value="${i}">${HORSES[id].name}</option>`).join('');
         sel.value = String(S.pick);
       }
       $('pickHow').textContent = S.pick >= 0 && S.pick < S.horses.length ? HORSES[S.horses[S.pick]].how + '.' : 'Every liar has a way of playing.';
