@@ -501,6 +501,22 @@
   </div>
 </div>
 
+<div id="potReceipt" class="extra" hidden role="dialog" aria-modal="true" aria-labelledby="potReceiptHead">
+  <div class="extra-page receipt">
+    <div class="date">Stardust Snake Oil Inc. · Receipt</div>
+    <h2 id="potReceiptHead">Returned to Owner</h2>
+    <div class="nl kv"><span>Days in business</span><b id="potReceiptDays">1</b></div>
+    <div class="nl kv"><span>Rounds stirred</span><b id="potReceiptRounds">0</b></div>
+    <div class="nl kv"><span>Best round</span><b id="potReceiptBest">0</b></div>
+    <div class="nl kv"><span>Cauldrons used</span><b>5</b></div>
+    <div class="nl kv"><span>Things woken</span><b>5</b></div>
+    <div class="nl kv"><span>Stardust returned</span><b>All of it</b></div>
+    <div class="nl kv"><span>Refunds</span><b>1, very large</b></div>
+    <p class="nl last">The end.<br>Thank you for your business.</p>
+    <button id="btnPotReceipt" type="button" class="nl">Keep the receipt</button>
+  </div>
+</div>
+
 <div id="receipt" class="extra" hidden role="dialog" aria-modal="true" aria-labelledby="receiptHead">
   <div class="extra-page receipt">
     <div class="date">Stardust Snake Oil Inc. · Receipt</div>
@@ -511,7 +527,7 @@
     <div class="nl kv"><span>Planets used</span><b>1</b></div>
     <div class="nl kv"><span>Refunds</span><b>None</b></div>
     <div class="nl kv"><span>Customers awake</span><b>1, very large</b></div>
-    <p class="nl last">You have reached the end, for now.<br>Chapter 3 is coming.</p>
+    <p class="nl last">The end.<br>Thank you for your business.</p>
     <button id="btnReceiptClose" type="button" class="nl">Keep the receipt</button>
   </div>
 </div>
@@ -1003,7 +1019,7 @@
           <li>I Silver er bossen en måneskygge. Treffer du den, deler den seg, og bare én er ekte. Når månen i midten er full, har den ekte et hvitt speilbilde i vannet. Så bytter de plass i mørket. Hold sleiva over den ekte. Midt i ringen smetter den unna én gang, så følg med. Treffer du en falsk, løser den seg opp, men da er ringen tom igjen.</li>
           <li>I Gilded er bossen en ildfugl. Hold sleiva over den til den brenner ned. Så rører du i hver askehaug til den er borte, før flammen i midten er ferdig vokst. Asken du ikke rekker, reiser seg igjen med fuglen.</li>
           <li>I Dragonscale sover stjernedragen. Før sleiva til stjernen med ring rundt, og videre til den neste, så tegnes et stjernebilde. Når den røde kilen kommer, må sleiva ut av den, ellers løsner de to siste stjernene. Etter halen og de to vingene løper en lysende stjerne gjennom hele dragen. Følg den til ringen er full.</li>
-          <li>Ingrediensene i Dragonscale: stjerneskudd suser rett over vannet og gir tid. Drageskjell er harde og sprekker før de ryker. Kometer mister stjernestøv som du soper opp med sleiva. Tapte ønsker kan bare knuses mens de lyser. Pure Stardust er sjeldent og verdt mest. «Play Dragonscale» går rett dit med alt man har når ildfuglen er slått.</li>
+          <li>Ingrediensene i Dragonscale: stjerneskudd suser rett over vannet og gir tid. Drageskjell er harde og sprekker før de ryker. Kometer mister stjernestøv som du soper opp med sleiva. Tapte ønsker kan bare knuses mens de lyser. Pure Stardust er sjeldent og verdt mest. «Play Dragonscale» går rett dit med alt man har når ildfuglen er slått. «See the ending» hopper over kampen og viser slutten og kvitteringen.</li>
           <li>Supernova er trylleformelen i Dragonscale. Når den er lært, fylles en rosa ring rundt munnen mens du knuser. Når ringen er full, eksploderer virvelen og knuser alt i gryta. Det du har fylt, blir med til neste runde.</li>
           <li>Frosker svømmer rundt i korte rykk. Gullsopp og gullbille (Golden Stir og Golden Beetle) kan dukke opp: knus dem raskt.</li>
           <li>Trylleformlene gjør skade som en andel av helsen til en vanlig ingrediens i gryta. Test-knappene under hjelper deg å prøve ting raskt. Lagres i nettleseren.</li>
@@ -1016,6 +1032,7 @@
           <button type="button" class="sm" id="tnext">Next cauldron (free)</button>
           <button type="button" class="sm" id="tboss">Fight this boss now</button>
           <button type="button" class="sm" id="tdrag">Play Dragonscale</button>
+          <button type="button" class="sm" id="tend">See the ending</button>
           <button type="button" class="sm" id="tgold">Spawn golden mushroom</button>
           <button type="button" class="sm" id="tbeetle">Spawn golden beetle</button>
           <button type="button" class="sm" id="tpkm">Orders gentler</button>
@@ -3501,10 +3518,10 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     F.wings[0].setAttribute('transform', 'scale(' + fl.toFixed(3) + ' 1)'); F.wings[1].setAttribute('transform', 'scale(' + (-fl).toFixed(3) + ' 1)');
     F.acc += dt; while (F.acc > (reduceMotion ? .2 : .03) && u > 0 && u < 1) { F.acc -= reduceMotion ? .2 : .03; F.dust.push({ x: x + (rnd() - .5) * 330 * sc, y: y + (rnd() - .2) * 240 * sc, vy: 40 + rnd() * 90, vx: (rnd() - .5) * 40, t: 0, m: 1.4 + rnd() * 1.4, s: 4 + rnd() * 9, el: el('path', { d: STAR4, fill: ['#ffffff', '#8fd8ff', '#f39bff', '#a99bff'][Math.floor(rnd() * 4)] }, F.trail) }); }
     F.dust = F.dust.filter(function (s) { s.t += dt; if (s.t >= s.m) { if (s.el.parentNode) s.el.parentNode.removeChild(s.el); return false; } s.x += s.vx * dt; s.y += s.vy * dt; s.el.setAttribute('transform', 'translate(' + s.x.toFixed(1) + ' ' + s.y.toFixed(1) + ') scale(' + s.s.toFixed(1) + ')'); s.el.setAttribute('opacity', Math.min(1, 2 * (1 - s.t / s.m)).toFixed(2)); return true; });
-    if (t > 5) { dropBoss(); showEndCard(); }
+    if (t > 5) { dropBoss(); showEndCard(); if (SPILL && SPILL.ended) SPILL.ended(); }   // resten av spillet viser kvitteringen
   }
   function showEndCard() {
-    $('otitle').textContent = 'It is awake'; $('omsg').textContent = 'The Stardust Snake Dragon left the cauldron, and took its dust with it. This is the end of chapter 2, for now.'; $('go').textContent = 'Start round ' + (S.round + 1);
+    $('otitle').textContent = 'It is awake'; $('omsg').textContent = 'The Stardust Snake Dragon left the cauldron, and took its dust with it. This is the end of the story.'; $('go').textContent = 'Start round ' + (S.round + 1);
     $('overlay').hidden = false; $('go').hidden = false;
   }
   // hele skjermen rister når øyet treffes (og litt når en tentakkel gir opp)
@@ -3803,6 +3820,8 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('otitle').textContent = TIERS[S.cauldron].name; $('omsg').textContent = 'New orders are waiting on the board.'; $('go').textContent = 'Start round ' + (S.round + 1); $('overlay').hidden = false; $('go').hidden = false; return true;
   }
   $('tdrag').onclick = dragonscaleNow;
+  // rett til slutten: dragen vinnes over med en gang, flyr sin vei, og kvitteringen kommer
+  $('tend').onclick = function () { if (G.phase === 'running' || flying()) return false; if (S.cauldron < TIERS.length - 1) dragonscaleNow(); if (!bossNow()) return false; bossEnd(true); return true; };
   function spawnGoldenNow() { G.goldSpawned = true; return spawn('golden', true); }
   $('tgold').onclick = spawnGoldenNow;
   function setPk(d) { S.pk = Math.max(-3, Math.min(3, (S.pk || 0) + d)); save(); ui(); }
@@ -3900,6 +3919,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     // Kapittel 2: '' = ikke kommet dit, 'card' = kapittel 1 er over (tiden står), 'pot' = ved gryta. pot er det gryta selv lagrer
     ch2: '', pot: null,
     receipt: null,   // kvitteringen fra slutten: dag, antall potions, og om den er lest (open)
+    potReceipt: null,   // kvitteringen etter dragen i kapittel 2: dag, antall runder, beste runde, og om den er lest (open)
     seancePaid: null,
     // Fase 2: samme tall som Paperclips (matter, droner, fabrikker, strøm og svermen), med våre navn
     unused: 0, matter: 6e27, rawMagic: 0, diviners: 0, distillers: 0, works: 0, worksCost: 1e8,
@@ -4699,6 +4719,17 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('chapterTime').textContent = clock((S.chapter1 || S.t) / 10); $('chapterDay').textContent = num(S.endDay || S.t / 10 + 1);
     $('chapterPotions').textContent = bigTotal(S.total); $('chapterTitle').textContent = S.rankTitle || 'Travelling Peddler'; return true;
   });
+  // Slutten på kapittel 2: når dragen har fløyet, kommer kvitteringen. Den kommer igjen til den er lest, og kan åpnes senere fra bunnlinja
+  const showPotReceipt = (delay, pace) => unfold('potReceipt', 'btnPotReceipt', delay, pace, () => {
+    const r = S.potReceipt; if (!r) return false;
+    $('potReceiptDays').textContent = num(r.day); $('potReceiptRounds').textContent = num(r.rounds); $('potReceiptBest').textContent = bigTotal(r.best) + ' potions'; return true;
+  });
+  const potEnded = delay => {
+    const p = S.pot || {}, rounds = Math.max(0, Math.floor(+p.round || 0));
+    S.potReceipt = { day: (S.endDay || 1) + 1 + rounds, rounds, best: Math.max(0, Math.round(+p.best || 0)), open: 1 };
+    saveGame(); $('receiptLink').hidden = false; showPotReceipt(delay, 550);
+  };
+  const keepPotReceipt = () => { $('potReceipt').hidden = true; if (S.potReceipt) S.potReceipt.open = 0; saveGame(); };
   let potOn = null;
   const openPot = () => {
     if (potOn) return;
@@ -4707,9 +4738,13 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     box.append($('potPage').content.cloneNode(true));
     const crack = $('crack').cloneNode(true); crack.hidden = false; crack.className = 'crack'; const top = box.querySelector('.top'); top.prepend(crack); top.classList.add('cracked');
     window.startGryta(box, host, {
-      load: () => S.pot, save: p => { if (S.ch2 === 'pot') { S.pot = p; saveGame(); } }, paused: () => tabLost,
+      load: () => S.pot, save: p => { if (S.ch2 === 'pot') { S.pot = p; saveGame(); } }, paused: () => tabLost || !$('potReceipt').hidden, ended: () => potEnded(1800),
       day: S.endDay || 1, title: S.rankTitle, figure: figureImg(S.rankIdx, order()),
     });
+    // den som vekket dragen før kvitteringen fantes, eller lukket siden mens den fløy, får den nå
+    const r = S.potReceipt, hel = r && [r.day, r.rounds, r.best].every(Number.isFinite);
+    if (!hel) S.potReceipt = null;
+    if (hel) { $('receiptLink').hidden = false; if (r.open) showPotReceipt(600, 550); } else if (S.pot && S.pot.woke === true) potEnded(600); else $('receiptLink').hidden = true;
     showTest();
   };
   const turnPage = () => {
@@ -4865,7 +4900,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       show: () => S.flags.farm && S.matter <= 0, buy: () => {
         S.flags.heart = 1; theEnd(); showReceipt(2600, 550);
         say('The Order digs to where the ley lines meet.'); say('Something vast turns over in its sleep.');
-        say('Its heart is beating. It is the size of the world.'); say('You have reached the end, for now. Chapter 3 is coming.');
+        say('Its heart is beating. It is the size of the world.'); say('The end. Thank you for your business.');
         say(`Day ${num(Math.floor(S.t / 10) + 1)}: the heart was found.`);
       } },
   ];
@@ -5133,7 +5168,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   window.addEventListener('hashchange', showTest); showTest();
   $('btnCoffee').onclick = () => { coffeeBreak(); update(); };
   $('btnExtra').onclick = foldPaper; $('btnChapter').onclick = turnPage;
-  $('btnReceiptClose').onclick = keepReceipt; $('btnReceipt').onclick = () => showReceipt(0, 0);
+  $('btnReceiptClose').onclick = keepReceipt; $('btnReceipt').onclick = () => S.potReceipt ? showPotReceipt(0, 0) : showReceipt(0, 0); $('btnPotReceipt').onclick = keepPotReceipt;
   const openTutorial = () => { $('tutorial').hidden = false; if ($('btnTutClose').focus) $('btnTutClose').focus(); };
   const closeTutorial = () => { $('tutorial').hidden = true; if ($('btnTutorial').focus) $('btnTutorial').focus(); };
   $('btnTutorial').onclick = () => { if (!S.flags.farm) { S.guide.off = 0; S.guide.recall = 1; } openTutorial(); update(); };
@@ -5157,7 +5192,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   $('btnFeast').onclick = () => { if (S.dreams < S.feastCost) return; S.dreams -= S.feastCost; S.feastCost += 10000; S.bored = 0; S.boredom = 0; S.boredMsg = 0; say('The Order feasts. For now, it is content.'); update(); };
   $('btnReunite').onclick = () => { if (S.coin < 5000) return; S.coin -= 5000; S.sects = 0; S.disorg = 0; S.sectMsg = 0; say('The sects are reunited. The Order speaks with one voice again.'); update(); };
   if (S.flags.dry) { $('flask').classList.toggle('still', true); $('flask').classList.toggle('drained', true); }
-  if (document.addEventListener) document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('extra').hidden) foldPaper(); if (e.key === 'Escape' && !$('receipt').hidden) keepReceipt(); if (e.key === 'Escape' && !$('tutorial').hidden) closeTutorial(); });
+  if (document.addEventListener) document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('extra').hidden) foldPaper(); if (e.key === 'Escape' && !$('receipt').hidden) keepReceipt(); if (e.key === 'Escape' && !$('potReceipt').hidden) keepPotReceipt(); if (e.key === 'Escape' && !$('tutorial').hidden) closeTutorial(); });
   $('btnSeance').onclick = () => { beginSeance(); update(); };
   // bankene telles når knappen trykkes ned, så raske klikk ikke går tapt. Tastaturet teller bare ett bank per trykk
   $('btnSeanceAuto').onclick = () => { if (seanceUntil) return; S.seanceAuto = S.seanceAuto ? 0 : 1; update(); };
@@ -5243,7 +5278,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('waterEmpty').textContent = S.flags.dry ? '(the wells are dry)' : S.water < S.waterPerPotato ? '(empty)' : '';
     $('flask').classList.toggle('drained', !!S.flags.dry);
     $('crack').hidden = !S.flags.cracked; $('crack').classList.toggle('wide', !!S.flags.heart);
-    $('receiptLink').hidden = !S.receipt;
+    $('receiptLink').hidden = !S.receipt && !S.potReceipt;
     // fase 2: butikken og pengene er borte, eliksirene er valutaen, og jorda tappes
     const p2 = !!S.flags.farm;
     $('shopBox').hidden = p2;
