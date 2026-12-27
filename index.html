@@ -61,7 +61,6 @@
   .talk canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
   .talk.out { opacity: 0; }
   html.talking { overflow: hidden; }
-  .talk canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
   .talk-box { position: absolute; inset: 0; transition: opacity .5s ease; }
   .talk-box.quiet { opacity: 0; }
   /* boblene plasseres av place() i koden. Hjørnene og spissen er trappetrinn, som pikslene i figurene */
@@ -893,10 +892,6 @@
   .cauld[hidden] { display: none; }
   .cauld .cname { font-weight: 700; font-size: calc(16px * var(--fs)); }
   .cauld .cnext { display: inline; margin-left: 12px; font-size: calc(15px * var(--fs)); line-height: 1.3; color: var(--ink-2); }
-  .cauld .cbar { position: relative; height: calc(26px * var(--fs)); background: var(--paper-2); border: 1px solid var(--ink-2); border-radius: 3px; overflow: hidden; }
-  .cauld .cbar[hidden] { display: none; }
-  .cauld .cbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--essence); opacity: .55; transition: width .4s; }
-  .cauld .cbar span { position: relative; display: block; text-align: center; font-weight: 700; font-size: calc(15px * var(--fs)); line-height: calc(24px * var(--fs)); }
   .cauld button[hidden] { display: none; }
   @media (max-width: 900px) { .cauld { grid-template-columns: minmax(0, 1fr); } }
 
@@ -916,14 +911,13 @@
   .up b { font-family: var(--f-ui); font-weight: 700; font-size: calc(16px * var(--fs)); }
   .up b em { font-family: var(--f-ui); font-style: normal; font-weight: 400; font-size: calc(14px * var(--fs)); color: var(--ink-2); margin-left: 6px; }
   .up span { grid-column: 1 / -1; grid-row: 2; font-size: calc(14.5px * var(--fs)); line-height: 1.25; color: var(--ink-2); font-style: normal; }
-  .up button { grid-row: 1; grid-column: 2; }
   .up.max button { display: none; }
   .stock { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; align-self: center; }
   .chip { display: inline-flex; align-items: center; gap: 6px; font-size: calc(16px * var(--fs)); color: var(--ink-2); }
   .chip b { color: var(--ink); font-size: calc(18px * var(--fs)); }
   .oldbtn { font: inherit; font-family: var(--f-ui); font-size: calc(15px * var(--fs)); font-weight: 600; color: var(--ink-2); background: none; border: 1px solid var(--ink-2); border-radius: 4px; padding: 1px 8px; cursor: pointer; }
   .oldlist { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
-  .chip i, .order .need i, .mixb i, .mixc i { width: 13px; height: 13px; border-radius: 50% 50% 45% 45%; border: 1px solid var(--ink); display: inline-block; flex: none; }
+  .chip i, .order .need i { width: 13px; height: 13px; border-radius: 50% 50% 45% 45%; border: 1px solid var(--ink); display: inline-block; flex: none; }
   #orders { padding: 6px 10px 2px; margin-top: 4px; background-color: #b98a55; background-image: radial-gradient(rgba(70, 40, 15, .35) 1px, transparent 1.6px), radial-gradient(rgba(255, 230, 190, .25) 1px, transparent 1.6px), radial-gradient(rgba(70, 40, 15, .25) 1.5px, transparent 2px); background-size: 7px 7px, 11px 11px, 17px 17px; background-position: 0 0, 3px 5px, 8px 2px; border: 4px solid #6a4422; border-radius: 3px; box-shadow: inset 0 0 14px rgba(40, 20, 5, .65); }
   .order { --ink: #2a1c10; --ink-2: #4a3722; --paper: #fffaf0; --paper-2: #f4ead0; --blood: #7c211b; --essence: #2f7a4b; position: relative; display: flex; flex-direction: column; gap: 2px; padding: 9px 9px 5px; margin: 10px 0 4px; color: var(--ink); background: #f6edd3; border: 0; border-radius: 1px; box-shadow: 1px 3px 5px rgba(30, 15, 5, .55); transform: rotate(-.7deg); }
   .order:nth-child(even) { transform: rotate(.6deg); background: #efe3c2; }
@@ -944,7 +938,6 @@
   .order .rew .rn { display: flex; align-items: center; font-size: calc(17.5px * var(--fs)); font-weight: 600; color: var(--ink); }
   .order .rew .rd { font-size: calc(15.5px * var(--fs)); color: var(--ink-2); }
   .order .rew .bot { width: calc(17px * var(--fs)); height: calc(21px * var(--fs)); flex: none; margin-right: 6px; }
-  .order .hint { color: var(--blood); }
   .order.golden { background: #f8ecc0; box-shadow: 0 0 0 2px #d4a72c, 1px 3px 6px rgba(30, 15, 5, .6); }
   .order .reqs { display: grid; grid-template-columns: 1fr; gap: 2px 8px; margin: 2px 0; }
   .order .rq { display: flex; min-width: 0; align-items: center; gap: 5px; font-size: calc(15px * var(--fs)); line-height: 1.15; }
@@ -982,8 +975,6 @@
   .rec.on { background: rgba(95, 176, 124, .13); }
   .rec button[aria-pressed="true"]:hover:not(:disabled) { background: var(--paper-2); }
   .slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 4px; padding-top: 5px; font-size: calc(14.5px * var(--fs)); color: var(--ink-2); }
-  .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-2); display: inline-block; }
-  .pip.on { background: var(--essence); border-color: var(--essence); }
   button.summon { animation: summonglow 1.6s ease-in-out infinite; }
   button.summon[hidden] { display: none; }
   @keyframes summonglow { 0%, 100% { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px #5b3d99, 0 0 8px 6px rgba(130, 90, 220, .2); } 50% { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px #5b3d99, 0 0 18px 10px rgba(160, 120, 255, .6); } }
@@ -1117,11 +1108,6 @@
         <div id="mix"></div>
         <p class="sub" id="mixnote" style="margin:6px 0 0"></p>
       </div></section>
-      <section class="label" hidden><div class="in">   <!-- listen over sleiva er skjult: oppdragene viser nivået før og etter -->
-        <h2>The Ladle</h2>
-        <div id="ups"></div>
-        <p class="sub" hidden>Orders get bigger with every level: <span id="infl">orders x1</span>.</p>
-      </div></section>
       <section class="label" id="spellbook" hidden><div class="in">
         <h2>The Spellbook</h2>
         <div id="spells"></div>
@@ -1190,7 +1176,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   function tierVal(t) { return TIERS[t].val * toughK(t); }
   // hver ingrediens har helse og verdi etter grytaen den kom fra: de gamle blir ikke tøffere, bare de nye
   function tierOfType(type) { return TYPE_TIER[type] !== undefined ? TYPE_TIER[type] : S.cauldron; }
-  function xfmt(v) { return String(Math.round(v * 10) / 10); }
 
   // ---------- trylleformler (Kenneth 2026-10-23): hver gryte gir en ny, og den blir sterkere for hvert nivå ----------
   // Electrify (Iron): lyn fra sleiva gjennom flere og flere ingredienser, opptil 15 på siste nivå. Flere kommer med de neste grytene.
@@ -1258,20 +1243,20 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   function newStock() { var o = {}; POTION_IDS.forEach(function (t) { o[t] = 0; }); return o; }
 
   // ---------- tilstand som lagres ----------
-  var S = { stock: newStock(), brew: 'regular', rec: {}, pre: {}, sumDone: {}, seenRec: {}, lastReg: 0, yieldAvg: 0, upReady: false, woke: false, nova: 0, tierDeliv: 0, recTaken: 0, board: [], round: 0, up: { area: 0, dmg: 0, tick: 0, hours: 0, time: 0, more: 0 }, best: 0, open: { herb: true }, noGold: 0, goldFound: 0, noBeetle: 0, beetleFound: 0, goldLvl: 0, luck: 0, pk: 0, tk: 0, v: 2, cauldron: 0, spell: newSpells() };
+  var S = { stock: newStock(), brew: 'regular', pre: {}, sumDone: {}, seenRec: {}, lastReg: 0, yieldAvg: 0, upReady: false, woke: false, nova: 0, tierDeliv: 0, board: [], round: 0, up: { area: 0, dmg: 0, tick: 0, hours: 0, time: 0, more: 0 }, best: 0, open: { herb: true }, noGold: 0, goldFound: 0, noBeetle: 0, beetleFound: 0, goldLvl: 0, luck: 0, pk: 0, tk: 0, v: 2, cauldron: 0, spell: newSpells() };
   var KEY = 'cauldron-proto-v1';
-  try { var raw = SPILL ? JSON.stringify(SPILL.load()) : localStorage.getItem(KEY); if (raw && raw !== 'null') { var o = JSON.parse(raw); S.potions = +o.potions || 0; S.round = +o.round || 0; S.best = +o.best || 0; S.noGold = +o.noGold || 0; S.goldFound = +o.goldFound || 0; S.noBeetle = +o.noBeetle || 0; S.beetleFound = +o.beetleFound || 0; S.goldLvl = +o.goldLvl || 0; S.luck = +o.luck || 0; S.pk = Math.max(-3, Math.min(3, Math.round(+o.pk || 0))); S.tk = Math.max(-3, Math.min(3, Math.round(+o.tk || 0))); S.bossTry = Math.max(0, Math.min(4, Math.round(+o.bossTry || 0))); if (o.stock) POTION_IDS.forEach(function (t) { S.stock[t] = Math.max(0, +o.stock[t] || 0); }); if (typeof o.brew === 'string') S.brew = o.brew; if (o.rec && typeof o.rec === 'object') S.rec = o.rec; if (o.pre && typeof o.pre === 'object') S.pre = o.pre; if (o.sumDone && typeof o.sumDone === 'object') S.sumDone = o.sumDone; S.lastReg = Math.max(0, +o.lastReg || 0); S.yieldAvg = Math.max(0, +o.yieldAvg || 0); if (o.seenRec && typeof o.seenRec === 'object') S.seenRec = o.seenRec; else if ((+o.round || 0) > 0) S.seenOld = true; S.upReady = !!o.upReady; S.woke = !!o.woke; S.nova = Math.max(0, Math.min(1000, Math.round(+o.nova || 0))); S.tierDeliv = Math.max(0, +o.tierDeliv || 0); S.recTaken = Math.max(0, +o.recTaken || 0); if (Array.isArray(o.board)) S.board = o.board; if (typeof o.news === 'string') S.news = o.news; if (o.told && typeof o.told === 'object') S.told = o.told; if ((+o.v || 1) < 2) { S.potions = Math.floor(S.potions / 4); S.best = Math.floor(S.best / 4); } S.cauldron = Math.max(0, Math.min(TIERS.length - 1, Math.round(+o.cauldron || 0))); SPELLS.forEach(function (sp) { S.spell[sp.id] = Math.max(0, Math.min(sp.max, Math.round(+(o.spell && o.spell[sp.id]) || 0))); }); for (var k in S.up) S.up[k] = +(o.up && o.up[k]) || 0;
-      if (o.open) { S.open = o.open; } else { var LEG = { mushroom: 2, frog: 3, bat: 4, crystal: 5, gold: 7 }; for (var lk in LEG) if (LEG[lk] <= S.round + 1) S.open[lk] = true; } } } catch (e) {}
+  try { var raw = SPILL ? JSON.stringify(SPILL.load()) : localStorage.getItem(KEY); if (raw && raw !== 'null') { var o = JSON.parse(raw); S.potions = +o.potions || 0; S.round = +o.round || 0; S.best = +o.best || 0; S.noGold = +o.noGold || 0; S.goldFound = +o.goldFound || 0; S.noBeetle = +o.noBeetle || 0; S.beetleFound = +o.beetleFound || 0; S.goldLvl = +o.goldLvl || 0; S.luck = +o.luck || 0; S.pk = Math.max(-3, Math.min(3, Math.round(+o.pk || 0))); S.tk = Math.max(-3, Math.min(3, Math.round(+o.tk || 0))); S.bossTry = Math.max(0, Math.min(4, Math.round(+o.bossTry || 0))); if (o.stock) POTION_IDS.forEach(function (t) { S.stock[t] = Math.max(0, +o.stock[t] || 0); }); if (typeof o.brew === 'string') S.brew = o.brew; if (o.pre && typeof o.pre === 'object') S.pre = o.pre; if (o.sumDone && typeof o.sumDone === 'object') S.sumDone = o.sumDone; S.lastReg = Math.max(0, +o.lastReg || 0); S.yieldAvg = Math.max(0, +o.yieldAvg || 0); if (o.seenRec && typeof o.seenRec === 'object') S.seenRec = o.seenRec; else if ((+o.round || 0) > 0) S.seenOld = true; S.upReady = !!o.upReady; S.woke = !!o.woke; S.nova = Math.max(0, Math.min(1000, Math.round(+o.nova || 0))); S.tierDeliv = Math.max(0, +o.tierDeliv || 0); if (Array.isArray(o.board)) S.board = o.board; if (typeof o.news === 'string') S.news = o.news; if (o.told && typeof o.told === 'object') S.told = o.told; if ((+o.v || 1) < 2) { S.potions = Math.floor(S.potions / 4); S.best = Math.floor(S.best / 4); } S.cauldron = Math.max(0, Math.min(TIERS.length - 1, Math.round(+o.cauldron || 0))); if (S.cauldron >= TIERS.length - 1) S.upReady = false; SPELLS.forEach(function (sp) { S.spell[sp.id] = Math.max(0, Math.min(sp.max, Math.round(+(o.spell && o.spell[sp.id]) || 0))); }); for (var k in S.up) S.up[k] = +(o.up && o.up[k]) || 0;
+      if (o.open) { S.open = o.open; } else { var LEG = { mushroom: 2, frog: 3, bat: 4, crystal: 5 }; for (var lk in LEG) if (LEG[lk] <= S.round + 1) S.open[lk] = true; } } } catch (e) {}
   function save() { if (SPILL) { SPILL.save(S); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   // ---------- regler ----------
   var UPS = [
-    { id: 'area', name: 'Wider Ladle', base: 10, mult: 1.6, max: 30, label: 'Reach', fmt: function (l) { return Math.round(area(l) / 20 * 100) + '%'; } },
-    { id: 'dmg', name: 'Sharper Edge', base: 14, mult: 1.7, max: 30, label: 'Damage per tick', fmt: function (l) { return String(1 + l); } },
-    { id: 'tick', name: 'Quicker Stirring', base: 17.5, mult: 1.65, max: 20, label: 'Time between ticks', fmt: function (l) { return tickInt(l).toFixed(2) + ' s'; } },
-    { id: 'hours', name: 'Longer Hours', base: 12.5, mult: 1.7, max: 15, label: 'Round length', fmt: function (l) { return (BASE_TIME + l) + ' s'; } },
-    { id: 'time', needs: 'timeing', name: 'Patient Hands', base: 25, mult: 1.8, max: 20, label: function () { return 'Time per ' + TIME_NAME[S.cauldron]; }, fmt: function (l) { return '+' + bonus(l).toFixed(2) + ' s'; } },
-    { id: 'more', name: 'Overflowing Cauldron', base: 30, mult: 1.9, max: 20, label: 'Ingredients at start / new per crush', fmt: function (l) { return start(l) + ' / ' + refill(l); } }
+    { id: 'area', name: 'Wider Ladle', base: 10, mult: 1.6, max: 30, fmt: function (l) { return Math.round(area(l) / 20 * 100) + '%'; } },
+    { id: 'dmg', name: 'Sharper Edge', base: 14, mult: 1.7, max: 30, fmt: function (l) { return String(1 + l); } },
+    { id: 'tick', name: 'Quicker Stirring', base: 17.5, mult: 1.65, max: 20, fmt: function (l) { return tickInt(l).toFixed(2) + ' s'; } },
+    { id: 'hours', name: 'Longer Hours', base: 12.5, mult: 1.7, max: 15, fmt: function (l) { return (BASE_TIME + l) + ' s'; } },
+    { id: 'time', needs: 'timeing', name: 'Patient Hands', base: 25, mult: 1.8, max: 20, fmt: function (l) { return '+' + bonus(l).toFixed(2) + ' s'; } },
+    { id: 'more', name: 'Overflowing Cauldron', base: 30, mult: 1.9, max: 20, fmt: function (l) { return start(l) + ' / ' + refill(l); } }
   ];
 
   // en setning som forklarer hva oppgraderingen gjør, brukt i belønningslinjen på lappene
@@ -1324,28 +1309,22 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     frog:     { hp: 7, val: 7, size: 18, w: 6 },
     bat:      { hp: 7, val: 9, size: 15, w: 8 },
     crystal:  { hp: 8, val: 14, size: 15, w: 5 },
-    gold:     { hp: 20, val: 30, size: 14, w: 2 },
-    // Hver gryte har sin egen pantry (Kenneth 2026-10-23): når gryta byttes, er de gamle ingrediensene brukt opp og man kjøper nye, med en gratis startingrediens.
+    // Hver gryte har sin egen pantry (Kenneth 2026-10-23): når gryta byttes, er de gamle ingrediensene brukt opp og man låser opp nye. Kløveren er med hele veien.
     // Tallene er før gryteverdien ganges inn. «time» gir tid når den knuses (Patient Hands), «conductive» tar dobbelt lynskade.
-    // Iron: Storm Clover (gratis), Storm Cap, Thunder Eel, Lodestone, Starmetal
-    ironclover: { hp: 3, val: 2, size: 20, w: 30 },
+    // Iron: Storm Cap, Thunder Eel, Lodestone, Starmetal
     storm:      { hp: 4, val: 3, size: 17, w: 10, time: true },
     eel:        { hp: 5, val: 5, size: 16, w: 6 },
     lodestone:  { hp: 6, val: 10, size: 17, w: 5 },
     starmetal:  { hp: 40 / 6, val: 24, size: 15, w: 4, conductive: true },
     ironroot:   { hp: 18, val: 40, size: 16, w: 3 },
-    // Silver: Moon Clover (gratis), Moonpetal, Moon Moth, Wisp, Amethyst Geode (sprekker i skår som ikke kommer av seg selv, w 0)
-    moonclover: { hp: 3, val: 2, size: 20, w: 30 },
+    // Silver: Moonpetal, Moon Moth, Wisp, Amethyst Geode (sprekker i skår som ikke kommer av seg selv, w 0)
     moonpetal:  { hp: 3.3, val: 3, size: 17, w: 10, time: true },
     moth:       { hp: 3, val: 3, size: 16, w: 6 },
     wisp:       { hp: 3, val: 4, size: 15, w: 5 },
     geode:      { hp: 5, val: 17, size: 16, w: 4 },
     moonmilk:   { hp: 6, val: 31, size: 15, w: 3 },
     shard:      { hp: .6, val: 4, size: 10, w: 0 },
-    // Gilded og Dragonscale har bare en startingrediens til de får egne pakker
-    goldclover: { hp: 3, val: 2, size: 20, w: 30 },
-    emberclover: { hp: 3, val: 2, size: 20, w: 30 },
-    // Gilded: Gold Clover (gratis), Sunpetal (tid), Phoenix Feather (brenner opp naboene), Honeycomb (honningdråper), Golden Egg (klekker til en rask kylling)
+    // Gilded: Sunpetal (tid), Phoenix Feather (brenner opp naboene), Honeycomb (honningdråper), Golden Egg (klekker til en rask kylling)
     sunpetal:   { hp: 4, val: 3, size: 17, w: 10, time: true },
     phoenix:    { hp: 5, val: 5, size: 17, w: 6 },
     honeycomb:  { hp: 10, val: 13, size: 18, w: 4 },
@@ -1396,10 +1375,9 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     { id: 'wish', name: 'Lost Wishes', who: 'The Old Wishing Well', story: 'Ran dry, with four hundred years of wishes still inside. It names no names.', ask: 'regular', n: 950000, from: ['comet'], tier: 4, text: 'They glow and go dark, and can only be crushed while they glow', adds: ['wish'] },
     { id: 'pure', name: 'Pure Stardust', who: 'Our Own Lawyer', story: 'Has read our label. It says stardust. He would like there to be some.', ask: 'regular', n: 2000000, from: ['wish'], tier: 4, text: 'The real thing, fresh from the source. Rare, and worth the most', adds: ['pure'] }
   ];
-  function pantryOpen(p) { return !!S.open[p.id]; }
   // hvilken type potion hver ingrediens lager (skår og dråper følger moren, tidsingrediensen er Health)
-  var TYPE_POTION = { herb: 'regular', ironclover: 'regular', moonclover: 'regular', goldclover: 'regular', emberclover: 'regular',
-    mushroom: 'health', frog: 'mana', bat: 'agility', crystal: 'love', gold: 'love',
+  var TYPE_POTION = { herb: 'regular',
+    mushroom: 'health', frog: 'mana', bat: 'agility', crystal: 'love',
     storm: 'strength', eel: 'luck', lodestone: 'stamina', starmetal: 'invisibility', ironroot: 'shrink', shard: 'immortality',
     moonpetal: 'spirit', moth: 'wisdom', wisp: 'giant', geode: 'immortality', moonmilk: 'radiance',
     sunpetal: 'rejuvenation', phoenix: 'dream', honeycomb: 'truth', drop: 'truth', egg: 'master', chick: 'master', sunstone: 'secret', goldleaf: 'sayyes',
@@ -1411,22 +1389,18 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     Object.keys(byTier).forEach(function (t) { byTier[t].forEach(function (p, k) { p.from = k ? [byTier[t][k - 1].id] : []; p.ask = k ? TYPE_POTION[byTier[t][k - 1].id] : 'regular'; }); });
   })();
   // ---------- oppskrifter (Kenneth 2026-10-23): man bryger én oppskrift om gangen, og alt man knuser blir den potionen ----------
-  // Enkle oppskrifter (en ingrediens) kommer med ingrediensen. De andre låses opp av oppdrag, omtrent hvert tredje oppdrag, uten at ingrediensene må være åpnet.
-  var QUEST_RECIPES = [];   // ingen egne oppskrift-oppdrag lenger: hver potion låses opp av ingrediens-kjeden
+  // Hver potion låses opp av ingrediensen sin.
   // Regular er bare kløver. Hver ny potion i en gryte har alle ingrediensene fra den forrige, pluss én ny.
-  var RECIPES = [{ id: 'regular', tier: -1, ing: [], quest: false }];
+  var RECIPES = [{ id: 'regular', tier: -1, ing: [] }];
   (function () {
     var byTier = {};
     PANTRY.forEach(function (p) { var t = p.tier || 0; (byTier[t] = byTier[t] || []).push(p); });
-    Object.keys(byTier).forEach(function (t) { byTier[t].forEach(function (p, k) { RECIPES.push({ id: TYPE_POTION[p.id], tier: +t, ing: byTier[t].slice(0, k + 1).map(function (x) { return x.id; }), quest: false }); }); });
+    Object.keys(byTier).forEach(function (t) { byTier[t].forEach(function (p, k) { RECIPES.push({ id: TYPE_POTION[p.id], tier: +t, ing: byTier[t].slice(0, k + 1).map(function (x) { return x.id; }) }); }); });
   })();
-  var RECBASE = [60, 3000, 20000, 90000, 90000];   // hva et oppskrift-oppdrag koster (ganges med gryte-faktoren og antall oppskrifter man allerede har kjøpt)
-  function recKey(r) { return r.tier + ':' + r.id; }
   function recipesTier() { return RECIPES.filter(function (r) { return r.tier <= S.cauldron; }); }   // oppskriftene fra tidligere gryter beholdes, de står i boka
   function recipeOf(id) { return recipesTier().filter(function (r) { return r.id === id; })[0] || null; }
   function ingsOpen(r) { return r.ing.every(function (i) { return !!S.open[i]; }); }
-  // en oppskrift er kjent når den er Regular, når den er kjøpt, eller (for de enkle) når ingrediensen er åpnet eller kunden som gir den står på tavla
-  function recKnown(r) { return r.tier < 0 || (r.quest ? !!S.rec[recKey(r)] : !!S.open[r.ing[r.ing.length - 1]]); }   // en potion er kjent når den nyeste ingrediensen i den er åpnet
+  function recKnown(r) { return r.tier < 0 || !!S.open[r.ing[r.ing.length - 1]]; }   // en potion er kjent når den nyeste ingrediensen i den er åpnet
   function brewable(r) { return !!r && recKnown(r) && ingsOpen(r); }
   function brewRecipe() { var r = recipeOf(S.brew); return brewable(r) ? r : recipeOf('regular'); }
   function brewType() { return brewRecipe().id; }
@@ -1443,7 +1417,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   var TYPE_TIER = {};
   TYPE_TIER.herb = 0;
   PANTRY.forEach(function (p) { p.adds.concat([p.id]).forEach(function (k) { TYPE_TIER[k] = p.tier || 0; }); });
-  function resetOpen(t, keep) { var old = keep ? S.open : {}; S.open = {}; Object.keys(old).forEach(function (k) { S.open[k] = old[k]; }); S.open[STARTER[t]] = true; S.brew = 'regular'; S.pre = {}; S.lastReg = 0; S.tierDeliv = 0; S.recTaken = 0; S.board = []; }
+  function resetOpen(t, keep) { var old = keep ? S.open : {}; S.open = {}; Object.keys(old).forEach(function (k) { S.open[k] = old[k]; }); S.open[STARTER[t]] = true; S.brew = 'regular'; S.pre = {}; S.lastReg = 0; S.tierDeliv = 0; S.board = []; }
   // gamle lagringer: bare ingrediensene fra den gryta man har blir igjen, og startingrediensen er alltid med
   (function () { var keep = {}, k; for (k in S.open) if (TYPE_TIER[k] <= S.cauldron) keep[k] = true; keep[STARTER[S.cauldron]] = true; S.open = keep;
     // før Dragonscale fikk ingredienser, kunne testknappen merke den som ferdig. Da skal oppdragene likevel komme
@@ -1456,7 +1430,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   function ownerOf(type) { for (var i = 0; i < PANTRY.length; i++) { var p = PANTRY[i]; if ((p.tier || 0) === TYPE_TIER[type] && (p.id === type || p.adds.indexOf(type) >= 0)) return p; } return null; }
   function inMix(type) { var p = ownerOf(type); return !p || brewRecipe().ing.indexOf(p.id) >= 0; }
   function upAvail(u) { return !u.needs || (u.needs === 'timeing' ? !!(TIME_ING[S.cauldron] && S.open[TIME_ING[S.cauldron]]) : !!S.open[u.needs]); }
-  function lbl(u) { return typeof u.label === 'function' ? u.label() : u.label; }
   var CHAIN_TO_MUSHROOM = .6, CHAIN_TO_BEETLE = .12;
   function levels() { var n = 0; for (var k in S.up) n += S.up[k]; return n; }
   // de to gylne oppgraderingene: lengre effekt (Lingering Gold) og dobbelt så ofte (Double Luck), begge forslag til navn
@@ -1501,14 +1474,9 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   grad('toad', 'radialGradient', { cx: .4, cy: .36, r: .72 }, [[0, '#a98260'], [.55, '#7a5a3c'], [1, '#4a3220']]);
   grad('frogbody', 'radialGradient', { cx: .5, cy: .4, r: .7 }, [[0, '#ffc27a'], [.6, '#ee8a2a'], [1, '#a8480e']]);
   grad('goldcap', 'radialGradient', { cx: .4, cy: .36, r: .72 }, [[0, '#fff3a8'], [.5, '#f2c230'], [1, '#b8801a']]);
-  grad('bossbody', 'radialGradient', { cx: .4, cy: .35, r: .8 }, [[0, '#4a3466'], [.6, '#1c1230'], [1, '#07030d']]);
   grad('goldhalo', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(255,225,120,.85)'], [.5, 'rgba(255,200,70,.32)'], [1, 'rgba(255,200,70,0)']]);
   grad('goldwater', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(255,205,80,.28)'], [.55, 'rgba(255,190,60,.5)'], [1, 'rgba(255,165,40,.78)']]);
   grad('clv', 'radialGradient', { cx: .5, cy: 1, r: 1 }, [[0, '#5fa736'], [.7, '#8fd05a'], [1, '#b4e57a']]);
-  grad('clvIron', 'radialGradient', { cx: .5, cy: 1, r: 1 }, [[0, '#8aa81a'], [.7, '#cfe83c'], [1, '#f4ffa0']]);
-  grad('clvMoon', 'radialGradient', { cx: .5, cy: 1, r: 1 }, [[0, '#5aa884'], [.7, '#a6dfc0'], [1, '#eafff2']]);
-  grad('clvGold', 'radialGradient', { cx: .5, cy: 1, r: 1 }, [[0, '#14603a'], [.7, '#2fae66'], [1, '#9ae8ac']]);
-  grad('clvEmber', 'radialGradient', { cx: .5, cy: 1, r: 1 }, [[0, '#1a6a8a'], [.7, '#4fc3e0'], [1, '#c8f4ff']]);
   grad('strail', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, 'rgba(235,250,255,.95)'], [.4, 'rgba(140,205,255,.6)'], [1, 'rgba(120,160,255,0)']]);
   grad('dscale', 'linearGradient', { x1: 0, y1: 0, x2: .8, y2: 1 }, [[0, '#d9fff4'], [.35, '#7fd0e8'], [.7, '#7a6cf0'], [1, '#4a2fb0']]);
   grad('icecore', 'radialGradient', { cx: .4, cy: .35, r: .75 }, [[0, '#ffffff'], [.5, '#c4efff'], [1, '#5aa6e0']]);
@@ -1611,18 +1579,18 @@ window.startGryta = function (ROOT, HOST, SPILL) {
         el('ellipse', { cx: cx.toFixed(1), cy: cy.toFixed(1), rx: wx.toFixed(1), ry: (wx * (.6 + rnd() * .35)).toFixed(1), fill: gold ? '#fffbe6' : red ? '#f8f2e6' : '#ebddbd', transform: 'rotate(' + rot + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')' }, g);
       }
     },
-    herb: function (g, s, gid, edge, stem) {
+    herb: function (g, s) {
       // firkløver sett ovenfra: fire runde hjerteblader med mellomrom, en lys indre hjerteform, et fint nerve og en bøyd stilk
       el('ellipse', { cx: s * .08, cy: s * .12, rx: s * .8, ry: s * .76, fill: 'rgba(0,0,0,.15)' }, g);
-      el('path', { d: 'M0 0 Q' + (s * .42) + ' ' + (s * .46) + ' ' + (s * .22) + ' ' + (s * 1.05), fill: 'none', stroke: stem || '#3f6f24', 'stroke-width': Math.max(1.6, s * .1), 'stroke-linecap': 'round' }, g);
+      el('path', { d: 'M0 0 Q' + (s * .42) + ' ' + (s * .46) + ' ' + (s * .22) + ' ' + (s * 1.05), fill: 'none', stroke: '#3f6f24', 'stroke-width': Math.max(1.6, s * .1), 'stroke-linecap': 'round' }, g);
       var heart = function (k) { return 'M0 ' + (-s * k * .06) + ' C' + (-s * k * .2) + ' ' + (-s * k * .22) + ' ' + (-s * k * .56) + ' ' + (-s * k * .4) + ' ' + (-s * k * .46) + ' ' + (-s * k * .72) + ' C' + (-s * k * .38) + ' ' + (-s * k * .96) + ' ' + (-s * k * .1) + ' ' + (-s * k * .92) + ' 0 ' + (-s * k * .7) + ' C' + (s * k * .1) + ' ' + (-s * k * .92) + ' ' + (s * k * .38) + ' ' + (-s * k * .96) + ' ' + (s * k * .46) + ' ' + (-s * k * .72) + ' C' + (s * k * .56) + ' ' + (-s * k * .4) + ' ' + (s * k * .2) + ' ' + (-s * k * .22) + ' 0 ' + (-s * k * .06) + ' Z'; };
       for (var k = 0; k < 4; k++) {
         var lf = el('g', { transform: 'rotate(' + (k * 90 + 45) + ') translate(0 ' + (-s * .06) + ')' }, g);
-        el('path', { d: heart(1), fill: 'url(#' + (gid || 'clv') + ')', stroke: edge || '#245018', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, lf);
+        el('path', { d: heart(1), fill: 'url(#clv)', stroke: '#245018', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, lf);
         el('path', { d: heart(.6) , fill: 'rgba(235,255,200,.2)' , transform: 'translate(0 ' + (-s * .14) + ')' }, lf);
         el('line', { x1: 0, y1: -s * .1, x2: 0, y2: -s * .6, stroke: 'rgba(30,80,20,.45)', 'stroke-width': Math.max(.8, s * .04), 'stroke-linecap': 'round' }, lf);
       }
-      el('circle', { cx: 0, cy: 0, r: s * .09, fill: stem || '#2f6a1f' }, g);
+      el('circle', { cx: 0, cy: 0, r: s * .09, fill: '#2f6a1f' }, g);
     },
     golden: function (g, s) { draw.mushroom(g, s, 'gold'); },
     beetle: function (g, s) {
@@ -1642,7 +1610,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     },
     bat: function (g, s) { [-1, 1].forEach(function (e) { el('path', { d: 'M' + (e * s * .15) + ' ' + (s * .5) + ' L' + (e * s * .95) + ' ' + (-s * .7) + ' L' + (e * s * .1) + ' ' + (-s * .25) + ' Z', fill: '#3b2a4a', stroke: '#14091c', 'stroke-width': 1.2 }, g); el('path', { d: 'M' + (e * s * .2) + ' ' + (s * .2) + ' L' + (e * s * .6) + ' ' + (-s * .35) + ' L' + (e * s * .15) + ' ' + (-s * .1) + ' Z', fill: '#a8708f', opacity: .7 }, g); }); },
     crystal: function (g, s) { var p = []; for (var k = 0; k < 6; k++) { var an = k / 6 * Math.PI * 2 + .3; p.push((Math.cos(an) * s).toFixed(1) + ',' + (Math.sin(an) * s * (k % 2 ? .8 : 1)).toFixed(1)); } el('polygon', { points: p.join(' '), fill: '#58c3d6', stroke: '#0f4a58', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, g); el('polygon', { points: p[0] + ' ' + p[1] + ' 0,0', fill: 'rgba(255,255,255,.5)' }, g); el('polygon', { points: p[3] + ' ' + p[4] + ' 0,0', fill: 'rgba(10,60,80,.35)' }, g); },
-    gold: function (g, s) { el('polygon', { points: [[-1, 0], [-.4, -.8], [.5, -.7], [1, .1], [.3, .8], [-.6, .6]].map(function (v) { return (v[0] * s).toFixed(1) + ',' + (v[1] * s).toFixed(1); }).join(' '), fill: '#e2b93b', stroke: '#6b4e0c', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }, g); el('polygon', { points: (-s * .5) + ',' + (-s * .5) + ' ' + (s * .2) + ',' + (-s * .55) + ' ' + (-s * .1) + ',' + (-s * .1), fill: 'rgba(255,248,200,.7)' }, g); },
     storm: function (g, s) {
       // stormhatt: en blå sopp med gule gnister, og et lite lyn på toppen
       el('ellipse', { cx: 0, cy: s * 1.02, rx: s * .4, ry: s * .44, fill: '#e4e1f4', stroke: '#4a4668', 'stroke-width': 1.1 }, g);
@@ -1675,10 +1642,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       el('polyline', { points: [[-.5, .15], [-.1, -.05], [.2, .3], [.55, .15]].map(pt).join(' '), fill: 'none', stroke: '#ffb347', 'stroke-width': Math.max(1.2, s * .07), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
       el('path', { d: 'M' + (-s * .32) + ' ' + (-s * .6) + ' l' + (s * .06) + ' ' + (s * .12) + ' l' + (s * .12) + ' ' + (s * .06) + ' l' + (-s * .12) + ' ' + (s * .06) + ' l' + (-s * .06) + ' ' + (s * .12) + ' l' + (-s * .06) + ' ' + (-s * .12) + ' l' + (-s * .12) + ' ' + (-s * .06) + ' l' + (s * .12) + ' ' + (-s * .06) + ' Z', fill: '#ffffff', opacity: .85 }, g);
     },
-    ironclover: function (g, s) { draw.herb(g, s, 'clvIron', '#4a5a08', '#6a7a10'); },
-    moonclover: function (g, s) { draw.herb(g, s, 'clvMoon', '#24694a', '#3a8a5e'); },
-    goldclover: function (g, s) { draw.herb(g, s, 'clvGold', '#e8b830', '#1f7a44'); },
-    emberclover: function (g, s) { draw.herb(g, s, 'clvEmber', '#0a3a5a', '#1a6a8a'); },
     lodestone: function (g, s) {
       // magnetsteinen (lodestone): en rå, mørk malmstein med sølvaktige striper, og svake ringer rundt som viser at den trekker
       el('circle', { cx: 0, cy: 0, r: s * 1.35, fill: 'none', stroke: 'rgba(160,200,255,.3)', 'stroke-width': 1.4 }, g);
@@ -1873,7 +1836,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       el('circle', { cx: s * .1, cy: -s * .93, r: Math.max(.8, s * .035), fill: '#5e2406' }, g);
     }
   };
-  var COLORS = { beetle: '#f2c230', golden: '#f2c230', mushroom: '#c93a2e', herb: '#86cc4e', bat: '#8d6aa8', crystal: '#58c3d6', gold: '#e2b93b', ironroot: '#8a6a44', moonmilk: '#e8efff', sunstone: '#e8501c', goldleaf: '#f0c030', star: '#dff4ff', scale: '#a9c4ff', comet: '#9fe8ff', wish: '#fff0fb', pure: '#ff9af0', frog: '#ee8a2a', storm: '#7a86ff', eel: '#4a5ae0', starmetal: '#aeb7c2', ironclover: '#cfe83c', moonclover: '#a6dfc0', goldclover: '#2fae66', emberclover: '#4fc3e0', lodestone: '#9aa5b2', moth: '#ffe9c4', moonpetal: '#ffd0ea', wisp: '#b8ffb0', geode: '#d060e8', shard: '#e070f0', sunpetal: '#fff6e0', phoenix: '#d01a2a', honeycomb: '#f0a81e', drop: '#f0a81e', egg: '#f3ead2', chick: '#ffd84a' };
+  var COLORS = { beetle: '#f2c230', golden: '#f2c230', mushroom: '#c93a2e', herb: '#86cc4e', bat: '#8d6aa8', crystal: '#58c3d6', ironroot: '#8a6a44', moonmilk: '#e8efff', sunstone: '#e8501c', goldleaf: '#f0c030', star: '#dff4ff', scale: '#a9c4ff', comet: '#9fe8ff', wish: '#fff0fb', pure: '#ff9af0', frog: '#ee8a2a', storm: '#7a86ff', eel: '#4a5ae0', starmetal: '#aeb7c2', lodestone: '#9aa5b2', moth: '#ffe9c4', moonpetal: '#ffd0ea', wisp: '#b8ffb0', geode: '#d060e8', shard: '#e070f0', sunpetal: '#fff6e0', phoenix: '#d01a2a', honeycomb: '#f0a81e', drop: '#f0a81e', egg: '#f3ead2', chick: '#ffd84a' };
 
   // ---------- spillets tilstand i runden ----------
   var G = { tilt: 0, dy: 0, zoom: 1, pf: 0, phase: 'ready', t: BASE_TIME, total: BASE_TIME, earned: 0, flash: 0, golden: 0, goldK: 0, goldSpawned: false, goldAge: 0, beetle: 0, beetleK: 0, beetleSpawned: false, chain: null, rp: 0, rpBy: {}, items: [], dust: [], fx: [], tx: C - 110, ty: C + 90, lx: C - 110, ly: C + 90, tick: 0, pulse: 0, last: 0, kills: 0, shot1: 0, hitSum: 0, ttk: 0, fast: 0, by: {}, now: 0, cleared: false, waves: [], blastT: 0, balls: [], fireT: 0, agg: null, bigPops: 0 };
@@ -1915,15 +1878,12 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   bgrad('lipG', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, '#4a4950'], [.9, '#4a4950'], [.935, '#55545c'], [.965, '#37363c'], [1, '#141317']]);
   bgrad('bodyH', 'linearGradient', { x1: 0, y1: 0, x2: 1, y2: 0 }, [[0, 'rgba(0,0,0,.6)'], [.22, 'rgba(0,0,0,0)'], [.68, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.65)']]);
   bgrad('woodG', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, '#b0804f'], [.4, '#84572f'], [.8, '#5a3719'], [1, '#3c230e']]);
-  bgrad('logG', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, '#94643a'], [1, '#4a2c14']]);
   bgrad('coalHot', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, '#ffe9a0'], [.3, '#ffb838'], [.6, '#f2701a'], [.85, '#c8380e'], [1, '#8c1d08']]);
   bgrad('coalHalo', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(255,170,60,.5)'], [.45, 'rgba(255,120,30,.2)'], [1, 'rgba(255,90,20,0)']]);
   bgrad('coalBody', 'radialGradient', { cx: .4, cy: .35, r: .8 }, [[0, '#4a423b'], [.7, '#262120'], [1, '#100d0c']]);
   bgrad('ashG', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, '#4c4640'], [.7, '#2a2623'], [1, 'rgba(20,18,16,0)']]);
   bgrad('bodyFire', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, 'rgba(255,120,30,0)'], [.66, 'rgba(255,120,30,0)'], [.88, 'rgba(255,130,40,.2)'], [1, 'rgba(255,165,70,.6)']]);
-  bgrad('metalG', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, '#b4b9c1'], [1, '#5d6269']]);
   bgrad('fireGlow', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(255,150,50,.6)'], [.5, 'rgba(255,110,30,.22)'], [1, 'rgba(255,90,20,0)']]);
-  bgrad('charG', 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, 'rgba(0,0,0,.55)'], [.5, 'rgba(0,0,0,.1)'], [1, 'rgba(0,0,0,.35)']]);
   var glowG = el('g', {}, bodySvg), ashG = el('g', {}, bodySvg), coalBackG = el('g', {}, bodySvg), legsG = el('g', {}, bodySvg), handleG = el('g', {}, bodySvg), bodyG = el('g', {}, bodySvg), coalFrontG = el('g', {}, bodySvg);
   var legEls = [];
   var glowEl = el('ellipse', { cx: 320, cy: 600, rx: 260, ry: 80, fill: 'url(#fireGlow)' }, glowG);
@@ -1963,7 +1923,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   (function () {
     var seedv = 7, rr = function () { seedv = (seedv * 16807) % 2147483647; return seedv / 2147483647; };
     function chunk(parent, size, dx, dyf, bright, front) {
-      var g = el('g', {}, parent), n = 7, pts = [], k, ip = [];
+      var g = el('g', {}, parent), n = 7, pts = [], k;
       var halo = el('circle', { cx: 0, cy: 0, r: size * 2.05, fill: 'url(#coalHalo)' }, g);
       for (k = 0; k < n; k++) { var an = k / n * 6.2832, rd = size * (.78 + rr() * .4); pts.push([Math.cos(an) * rd, Math.sin(an) * rd * .72]); }
       el('polygon', { points: pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '), fill: 'url(#coalBody)', stroke: '#0c0a09', 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, g);
@@ -1989,7 +1949,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     if (!calm) { el('animate', { attributeName: 'cy', values: '320;240', dur: '4s', begin: P[1] + 's', repeatCount: 'indefinite' }, puff); el('animate', { attributeName: 'r', values: '12;30', dur: '4s', begin: P[1] + 's', repeatCount: 'indefinite' }, puff); el('animate', { attributeName: 'opacity', values: '0;.9;0', dur: '4s', begin: P[1] + 's', repeatCount: 'indefinite' }, puff); }
   });
   function bodyUpdate(phi, g) {
-    var c = g.c, sn = g.sn, yc = g.yc, Hs = g.Hs, R = RIMR, M = HM;
+    var c = g.c, sn = g.sn, yc = g.yc, Hs = g.Hs, M = HM;
     var f = function (v) { return v.toFixed(1); };
     // silhuetten er unionen av ellipsene i alle høyder, så buken som stikker utenfor kanten og bunnen kommer riktig ut fra alle vinkler
     var ys = [], k, i, N = 60, Rmax = RB * .999, xs = [], tops = [], bots = [];
@@ -2091,7 +2051,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     for (var n = 0; n < 30 && !ok; n++) {
       var an = rnd() * Math.PI * 2, rr = INNER + Math.sqrt(rnd()) * (OUTER - INNER);
       x = C + Math.cos(an) * rr; y = C + Math.sin(an) * rr; ok = true;
-      for (var q = 0; q < G.items.length; q++) { var o = G.items[q]; if (!o.dying && Math.hypot(o.x - x, o.y - y) < (o.size + size) * 0.75) { ok = false; break; } }
+      for (var q = 0; q < G.items.length; q++) { var o = G.items[q]; if (o.dying < 0 && Math.hypot(o.x - x, o.y - y) < (o.size + size) * 0.75) { ok = false; break; } }
     }
     var gEl = el('g', {}, itemsG), body = el('g', {}, gEl);
     lastHalo = null; lastPart = null; draw[type](body, size);
@@ -2186,6 +2146,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   }
   // Kuttene samles i ett tall ved sleiva (summen vokser mens det kuttes og flyter opp når det er stille en liten stund). Store kutt får eget tall. Minus-tall vises alltid.
   function bigLimit() { return 6 * T[STARTER[S.cauldron]].val * tierVal(S.cauldron); }
+  function bestText() { return S.best ? 'best ' + S.best.toLocaleString('en-US') : '\u00a0'; }
   function nf(n) { return n >= 1e5 ? short(n) : n.toLocaleString('en-US'); }
   function aggFlush() { var a = G.agg; if (!a) return; G.agg = null; G.fx.push({ el: a.el, kind: 'txt', x: a.x, y: a.y, vy: -30, life: 0, max: .9 }); }
   function aggAdd(w) {
@@ -2468,7 +2429,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('otitle').textContent = 'Round ' + (S.round + 1); $('omsg').textContent = 'Stirring. Crush what you can before the sand runs out.'; $('go').hidden = true; ui();
   }
 
-  var lastBest = 0;
   function step(dt) {
     var d = D();
     if (dt > 0.05) dt = 0.05;
@@ -2528,7 +2488,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
           it.zapA = (it.zapA || 0) - dt;
           if (it.zapA <= 0) { it.zapA = .07; var za = rnd() * 6.28; bolt([[it.x, it.y], [it.x + Math.cos(za) * 36, it.y + Math.sin(za) * 36]]); }
         }
-        if (zap) { }
+        if (zap) { /* ålen står stille mens den gir støt */ }
         else if (w.mode === 'rest') {
           it.pulse = 0;
           if (w.t <= 0) { w.mode = 'swim'; w.t = (ee ? .5 : .7) + rnd() * (ee ? .7 : 1.1); w.turn = (rnd() - .5) * (ee ? 4 : 2.6); w.ang = rnd() * 6.28; }
@@ -2660,7 +2620,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('time').textContent = Math.max(0, left).toFixed(1); G.flash = Math.max(0, G.flash - dt); $('time').className = 'num' + (G.phase === 'running' && G.t < 4 ? ' low' : '') + (G.flash > 0 ? ' gain' : '');
     $('earned').textContent = G.phase === 'running' && G.t <= 0 && (G.golden > 0 || G.beetle > 0) ? 'bonus time' : G.phase === 'running' && G.earned > 0 ? '+' + G.earned.toFixed(1) + ' sec earned' : 'seconds left';
     $('rp').textContent = G.rp >= 1e7 ? short(G.rp) : G.rp.toLocaleString('en-US');
-    var bt = G.golden > 0 && G.beetle > 0 ? 'Stir ' + G.golden.toFixed(1) + ' sec \u00b7 Beetle x' + BEETLE_MULT + ' ' + G.beetle.toFixed(1) + ' sec' : G.beetle > 0 ? 'Golden Beetle x' + BEETLE_MULT + ' ' + G.beetle.toFixed(1) + ' sec' : G.golden > 0 ? 'Golden Stir ' + G.golden.toFixed(1) + ' sec' : (S.best ? 'best ' + S.best : '\u00a0');
+    var bt = G.golden > 0 && G.beetle > 0 ? 'Stir ' + G.golden.toFixed(1) + ' sec \u00b7 Beetle x' + BEETLE_MULT + ' ' + G.beetle.toFixed(1) + ' sec' : G.beetle > 0 ? 'Golden Beetle x' + BEETLE_MULT + ' ' + G.beetle.toFixed(1) + ' sec' : G.golden > 0 ? 'Golden Stir ' + G.golden.toFixed(1) + ' sec' : bestText();
     if (bt !== G.bt) { G.bt = bt; $('best').textContent = bt; $('best').style.color = G.golden > 0 || G.beetle > 0 ? '#e2a91e' : ''; }
     $('rp').style.color = G.beetle > 0 ? '#e2a91e' : '';
   }
@@ -2688,7 +2648,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('spells').innerHTML = h;
   }
   function cauldronUi() {
-    var p = pantryTier(), got = p.filter(function (x) { return S.open[x.id]; }).length;
     $('cname').textContent = TIERS[S.cauldron].name;
     var left = remaining();
     $('cnext').textContent = G.boss && !G.boss.over ? BOSS_NAMES[S.cauldron] + (G.boss.kind !== 'dragon' ? ' is awake.' : G.boss.w.final ? ' is waking up!' : ' is asleep.') : S.woke ? 'The dragon is gone, and the cauldron is quiet.' : S.upReady ? TIERS[S.cauldron + 1].name + ' is waiting for you.' : summonReady() ? 'The Summoning potion is ready. Drink it to wake the thing in the cauldron.' : left > 0 ? 'Orders left in this cauldron: ' + left + '. Finish them all to open the Golden Quest.' : 'The Golden Quest is open. Deliver it to get the Summoning potion.';
@@ -2697,7 +2656,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   // ---------- oppdrag ----------
   // Fem oppdrag står på tavla om gangen. Å levere potions gir en oppgradering, en ny ingrediens eller en trylleformel. Det som er gjort leses ut av tilstanden, så lagringen holder seg enkel.
   var LM = [0.55, 0.07, 0.04, 0.035, 0.035], SM = [0.55, 0.07, 0.04, 0.035, 0.035];   // hvor store sleive- og leverandøroppdragene er i hver gryte (kalibrert med roboten)
-  var TYPE_SCALE = {}, STEP = [1, 1, 1, 1, 2];   // STEP: antall nivåer et oppdrag om sleiva eller en trylleformel gir. To i Dragonscale, så den siste gryta blir kortere
+  var STEP = [1, 1, 1, 1, 2];   // STEP: antall nivåer et oppdrag om sleiva eller en trylleformel gir. To i Dragonscale, så den siste gryta blir kortere
   var CUSTOMERS = [['Colonel Fenwick', 'His moustache has gone limp. He insists it is a medical matter.'], ['The Widow Marchbanks', 'Her cat has opinions about the furniture. She would like them changed.'], ['Bertram the Baker', 'Swears his bread will not rise unless someone else does it first.'],
     ['Sir Reginald Plumb', 'Hears voices from his hat. They are mostly rude.'], ['Aunt Wilhelmina', 'Needs something for hiccups that run in the family.'], ['Young Master Tipple', 'Has been told he is difficult. He disagrees, loudly.'], ['The Vicar', 'Wants to feel more forgiving by Sunday.'],
     ['Madame Zora', 'Her crystal ball is on the blink, and so is she.'], ['Professor Quibble', 'His theories keep escaping through the window.'], ['Nell the Fishmonger', 'Cannot smell a thing, which is a gift in her line of work.'], ['Mayor Bumblethorpe', 'Needs a convincing speech and a convincing chin.'],
@@ -2717,7 +2676,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     return peers.length ? TYPE_POTION[peers[Math.min(ASK_ROLE[role], peers.length - 1)].id] : role;
   }
   function unlockedTypes() { return recipesTier().filter(brewable).map(function (r) { return r.id; }); }
-  // antall oppdrag som gjenstår før Golden quest åpner seg: ingredienser, oppgraderinger opp til taket, trylleformler og oppskrifter
+  // antall oppdrag som gjenstår før Golden quest åpner seg: ingredienser, oppgraderinger opp til taket, og trylleformler
   function openingOn() { return !window.__noOpening && S.cauldron === 0 && !S.up.more; }
   // Lingering Gold har samme tak per gryte som de andre oppgraderingene (II i Copper), og krever ikke at man har funnet gull først
   function lingCap() { return Math.min(LING_MAX, UP_CAP[S.cauldron]); }
@@ -2725,19 +2684,12 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     var n = pantryTier().filter(function (p) { return !S.open[p.id]; }).length;
     UPS.forEach(function (u) { if (u.needs !== 'timeing' || TIME_ING[S.cauldron]) n += Math.ceil(Math.max(0, capOf(u) - S.up[u.id]) / STEP[S.cauldron]); });
     SPELLS.forEach(function (sp) { if (S.cauldron >= sp.tier) n += spellOrders(sp); });
-    n += QUEST_RECIPES.filter(function (r) { return r.tier === S.cauldron && !S.rec[recKey(r)]; }).length;
     n += Math.max(0, lingCap() - S.goldLvl);
     return n;
   }
   var GQF = [0.3, 0.4, 0.4, 0.4, 0.4], GOLDEN_WHO = ['Madame Aurelia', 'The Gilded Seer', 'Old Mother Moon', 'The Sun Queen', 'The Queen of the Night'];
   function missionList() {
     var out = [], ut = unlockedTypes(), cur = ut.filter(function (t) { return t === 'regular' ? S.cauldron === 0 : recipeOf(t).tier === S.cauldron; }), at = function (k) { return cur.length ? cur[k % cur.length] : carry(); };   // vanlige oppdrag ber om potions fra denne grytas oppskrifter
-    // hvert tredje oppdrag kan man kjøpe en ny oppskrift, som koster litt mer
-    if (Math.floor(S.tierDeliv / 3) > S.recTaken) {
-      var nr = QUEST_RECIPES.filter(function (r) { return r.tier === S.cauldron && !S.rec[recKey(r)]; })[0];
-      if (nr && !S.pre['rec:' + nr.id]) out.push({ id: 'prer:' + nr.id, kind: 'pre', ref: 'rec:' + nr.id, grp: 'rec:' + nr.id, who: nr.who, text: nr.story, type: 'regular', base: RECBASE[S.cauldron] * (1 + S.recTaken) * LM[S.cauldron] * .4, prio: 3, reward: 'Their gratitude.' });
-      else if (nr) out.push({ id: 'rec:' + nr.id, kind: 'recipe', ref: nr.id, grp: 'rec:' + nr.id, who: nr.who, text: 'Impressed. One bigger order and the ' + POTION[nr.id].name + ' recipe is yours.', type: at(S.recTaken), base: RECBASE[S.cauldron] * (1 + S.recTaken) * LM[S.cauldron], prio: 3, reward: 'New recipe: ' + POTION[nr.id].name + ' potion.' });
-    }
     pantryTier().forEach(function (p, i) {
       if (S.open[p.id] || !p.from.every(function (f) { return S.open[f]; })) return;
       // i den siste gryta koster hver ingrediens ett oppdrag, ikke to, og det er litt mindre enn de andre, så man får bruke dem før dragen våkner
@@ -2782,11 +2734,11 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     S.board.forEach(function (b) { if (b.type === 'regular' && S.cauldron > 0 && byId[b.id].type !== 'regular') b.type = byId[b.id].type; });
     all.sort(function (a, b) { return a.prio - b.prio; });
     // én rekke om gangen: har tavla et oppdrag fra samme rekke (for eksempel Wider Ladle), hoppes det neste over til de andre rekkene har fått en plass
-    var grp = function (m) { return m.grp ? m.grp : m.kind === 'unlock' || m.kind === 'pre' ? 'pan:' + m.ref : m.kind + ':' + m.ref; }, shown = S.board.map(function (b) { return grp(byId[b.id]); });
+    var grp = function (m) { return m.kind === 'unlock' || m.kind === 'pre' ? 'pan:' + m.ref : m.kind + ':' + m.ref; }, shown = S.board.map(function (b) { return grp(byId[b.id]); });
     for (i = 0; i < all.length && S.board.length < BOARD; i++) if (shown.indexOf(grp(all[i])) < 0) { S.board.push({ id: all[i].id, type: all[i].type }); shown.push(grp(all[i])); }
-    var shown = S.board.map(function (b) { var m = byId[b.id]; m.type = b.type; m.amount = m.reqs ? 0 : (OPEN_AMOUNT[m.id] || Math.max(Math.ceil((S.yieldAvg || 0) * (m.floor || 1.15)), Math.max(1, Math.round(need(b.type, m.base) * (OPEN_MULT[m.id] || 1))))); if (isBase(b.type) && S.tierDeliv < 10) m.amount = Math.max(m.amount, Math.ceil((S.lastReg || 0) * 1.06)); return m; });
+    var out = S.board.map(function (b) { var m = byId[b.id]; m.type = b.type; m.amount = m.reqs ? 0 : (OPEN_AMOUNT[m.id] || Math.max(Math.ceil((S.yieldAvg || 0) * (m.floor || 1.15)), Math.max(1, Math.round(need(b.type, m.base) * (OPEN_MULT[m.id] || 1))))); if (isBase(b.type) && S.tierDeliv < 10) m.amount = Math.max(m.amount, Math.ceil((S.lastReg || 0) * 1.06)); return m; });
     // billigst øverst, og Golden quest nederst (Kenneth 2026-10-24)
-    return shown.map(function (m, k) { return { m: m, k: k }; }).sort(function (a, b) { return (a.m.reqs ? 1e18 : a.m.amount) - (b.m.reqs ? 1e18 : b.m.amount) || a.k - b.k; }).map(function (x) { return x.m; });
+    return out.map(function (m, k) { return { m: m, k: k }; }).sort(function (a, b) { return (a.m.reqs ? 1e18 : a.m.amount) - (b.m.reqs ? 1e18 : b.m.amount) || a.k - b.k; }).map(function (x) { return x.m; });
   }
   function grantUp(id) { var u = UPS.filter(function (x) { return x.id === id; })[0]; if (!u || !upAvail(u) || S.up[id] >= u.max) return false; S.up[id]++; save(); ui(); return true; }
   function grantUnlock(id) {
@@ -2810,15 +2762,9 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       save(); ui(); news('ready'); return true;
     }
     if (S.stock[m.type] < m.amount) return false;
-    S.stock[m.type] -= m.amount; if (isBase(m.type)) S.lastReg = m.amount; if (m.kind !== 'recipe') S.tierDeliv++;
-    if (m.kind === 'up') { for (var k = 0; k < m.steps; k++) grantUp(m.ref); } else if (m.kind === 'pre') { S.pre[m.ref] = true; save(); ui(); } else if (m.kind === 'unlock') grantUnlock(m.ref); else if (m.kind === 'spell') { for (var ks = 0; ks < m.steps; ks++) grantSpell(m.ref); } else if (m.kind === 'recipe') grantRecipe(m.ref); else if (m.kind === 'ling') grantLing(); else grantLuck();
-    save(); ui(); newsOnce(m.kind === 'unlock' || m.kind === 'recipe' ? 'recipe' : 'order'); return true;
-  }
-  function grantRecipe(id) {
-    var r = QUEST_RECIPES.filter(function (x) { return x.id === id && x.tier === S.cauldron; })[0]; if (!r || S.rec[recKey(r)]) return false;
-    S.rec[recKey(r)] = true; S.recTaken++;
-    toast(bottleHtml(POTION[id].col) + '<div><b>New recipe unlocked</b><span>' + POTION[id].name + ' potion</span></div>');
-    save(); ui(); return true;
+    S.stock[m.type] -= m.amount; if (isBase(m.type)) S.lastReg = m.amount; S.tierDeliv++;
+    if (m.kind === 'up') { for (var k = 0; k < m.steps; k++) grantUp(m.ref); } else if (m.kind === 'pre') { S.pre[m.ref] = true; save(); ui(); } else if (m.kind === 'unlock') grantUnlock(m.ref); else if (m.kind === 'spell') { for (var ks = 0; ks < m.steps; ks++) grantSpell(m.ref); } else if (m.kind === 'ling') grantLing(); else grantLuck();
+    save(); ui(); newsOnce(m.kind === 'unlock' ? 'recipe' : 'order'); return true;
   }
   // brygge: fanen man velger er det man lager, og gryta fylles med kløver og ingrediensene i oppskriften
   function setBrew(id) {
@@ -2840,7 +2786,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     { hi: '#e0b25a', mid: '#8a5a1c', lo: '#2b1805', tent: '#b07a2a' },
     { hi: '#d87a6a', mid: '#8a2f2a', lo: '#2b0a08', tent: '#b0433a' }
   ];
-  KPAL.forEach(function (p, i) { grad('kb' + i, 'radialGradient', { cx: .4, cy: .35, r: .8 }, [[0, p.hi], [.55, p.mid], [1, p.lo]]); });
   KPAL.forEach(function (p, i) { grad('klt' + i, 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, p.mid], [1, p.lo]]); grad('klb' + i, 'linearGradient', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, p.lo], [1, p.mid]]); });
   grad('kvig', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(0,0,0,1)'], [.5, 'rgba(0,0,0,1)'], [.58, 'rgba(0,0,0,.9)'], [.68, 'rgba(0,0,0,.7)'], [.78, 'rgba(0,0,0,.45)'], [.88, 'rgba(0,0,0,.2)'], [.96, 'rgba(0,0,0,.05)'], [1, 'rgba(0,0,0,0)']]);
   grad('arcflash', 'radialGradient', { cx: .5, cy: .5, r: .5 }, [[0, 'rgba(255,245,255,.95)'], [.35, 'rgba(200,140,255,.65)'], [1, 'rgba(110,50,220,0)']]);
@@ -2872,7 +2817,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     return [p[0] - dy / l * d, p[1] + dx / l * d];
   }
   function buildBoss() {
-    var t = S.cauldron, P = KPAL[t], g = el('g', { 'clip-path': 'url(#watclip)' }, bossG), b = { g: g, tent: [] }, k, i, a, w, sp;
+    var t = S.cauldron, P = KPAL[t], g = el('g', { 'clip-path': 'url(#watclip)' }, bossG), b = { g: g, tent: [] }, k, i, a;
     for (k = 0; k < TENT_N; k++) {
       var tg = el('g', { opacity: 0 }, g), o = { g: tg, suck: [], spot: [] };
       o.body = el('path', { d: '', fill: P.tent, stroke: '#04100f', 'stroke-width': 2.6, 'stroke-linejoin': 'round' }, tg);
@@ -3464,7 +3409,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   function dragonAim(W) { return W.final ? dragonRun(W, W.run) : W.wait > 0 || W.part > 2 ? null : dragonAt(W, DRAGON.parts[W.part].stars[W.n]); }
   function inWedge(q, x, y) { var a = Math.atan2(y - C, x - C) - q.a; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < DRAGON.half && Math.hypot(x - C, y - C) > 24; }
   function dragonStep(B, dt, d) {
-    var W = B.w, b = B.b, k, p, q, tries = S.bossTry || 0, pw = bossPower(DRAGON.rate, d), ar = d.area, stage, warn = DRAGON.warn + Math.min(.9, DRAGON.ease * tries), total = 17, o, s, e, a;
+    var W = B.w, b = B.b, k, p, tries = S.bossTry || 0, pw = bossPower(DRAGON.rate, d), ar = d.area, stage, warn = DRAGON.warn + Math.min(.9, DRAGON.ease * tries), total = 17, s, e, a;
     if (B.t > INTRO) B.rise = Math.min(1, B.rise + dt / 1.6);
     W.rot += DRAGON.spin * W.dir * dt; stage = W.final ? 3 : Math.min(2, W.part); W.hit = false; W.dust = Math.max(0, W.dust - dt);
     if (B.rise >= 1) {
@@ -3582,7 +3527,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   };
   function startBoss() {
     var t = S.cauldron;
-    clearField(); G.items = [];
+    dropBoss(); clearField();   // den forrige kan fortsatt være på vei ned hvis man drikker igjen med en gang
     var own = BOSS_OWN[BOSS_KIND[t]], b = own ? own.build() : buildBoss(), tents = [], k;
     if (!own) for (k = 0; k < TENT_N; k++) tents.push({ k: k, st: 'down', t: 0, u: 0, prog: 0, cov: -9, hit: 0, sp: 2, ph: 0, curl: 1 });
     G.boss = { kind: BOSS_KIND[t], w: own ? own.start() : null, b: b, phase: own ? own.phase : 'tent', hp: 1, rise: 0, spin: 0, flash: 0, gap: 1.2, last: -1, tents: tents, down: 0, eye: { st: 'closed', t: 0, o: 0, prog: 0, hit: false }, over: null, fade: 0, t: 0 };
@@ -3703,7 +3648,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
     $('otitle').textContent = nx.name; $('omsg').textContent = 'New orders are waiting on the board.'; $('go').textContent = 'Start round ' + (S.round + 1);
     $('overlay').hidden = false; $('go').hidden = false; return true;
   }
-  function setTier(n) { S.woke = false; S.cauldron = Math.max(0, Math.min(TIERS.length - 1, n | 0)); resetOpen(S.cauldron); applyTheme(S.cauldron); save(); if (G.phase !== 'running') fill(false); ui(); }
+  function setTier(n) { S.woke = false; if (S.upReady) { S.upReady = false; $('otitle').textContent = ''; $('omsg').textContent = ''; $('go').textContent = 'Start round ' + (S.round + 1); } S.cauldron = Math.max(0, Math.min(TIERS.length - 1, n | 0)); resetOpen(S.cauldron); applyTheme(S.cauldron); save(); if (G.phase !== 'running') fill(false); ui(); }
 
   // ---------- avisa og alkymisten (bare inne i spillet, 2026-12-26) ----------
   // Hver hendelse gir en overskrift, en undertekst og noe alkymisten sier. Han forklarer samtidig hva man skal gjøre. Tekstene er forslag til Kenneth
@@ -3745,17 +3690,10 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   // ---------- grensesnitt ----------
   function ui() {
     stockUi(); newsUi();
-    $('round').textContent = 'Round ' + (G.phase === 'running' ? S.round + 1 : S.round + 1);
-    $('best').innerHTML = S.best ? 'best ' + S.best : '&nbsp;';
-    var h = '';
-    UPS.forEach(function (u) {
-      if (!upAvail(u)) return;
-      var l = S.up[u.id], max = l >= u.max;
-      h += '<div class="up' + (max ? ' max' : '') + '"><b>' + u.name + '<em>Lv ' + l + '</em></b><span>' + lbl(u) + ': ' + u.fmt(l) + (max ? '' : ' \u2192 ' + u.fmt(l + 1)) + '</span></div>';
-    });
-    $('ups').innerHTML = h;
+    $('round').textContent = 'Round ' + (S.round + 1);
+    $('best').textContent = bestText();
     $('tkv').textContent = 'ingredients: ' + ((S.tk || 0) === 0 ? 'normal' : ((S.tk > 0 ? 'tougher ' : 'softer ') + Math.abs(S.tk)));
-    var iv = inflation(); $('pkv').textContent = 'order growth: ' + ((S.pk || 0) === 0 ? 'normal' : ((S.pk > 0 ? 'steeper ' : 'gentler ') + Math.abs(S.pk))); $('infl').textContent = 'orders x' + (iv >= 10 ? Math.round(iv) : iv.toFixed(1).replace(/\.0$/, ''));
+    $('pkv').textContent = 'order growth: ' + ((S.pk || 0) === 0 ? 'normal' : ((S.pk > 0 ? 'steeper ' : 'gentler ') + Math.abs(S.pk)));
     ordersUi(); mixUi();
     cauldronUi(); spellsUi();
     $('summon').hidden = !(summonReady() && G.phase !== 'running');
@@ -3775,7 +3713,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   $('potions').onclick = function (e) { var t = e && e.target; while (t && t !== this) { if (t.id === 'oldbtn') { G.oldOpen = !G.oldOpen; stockUi(); return; } t = t.parentNode; } };
   // belønningsfeltet: navnet på første linje og en kort forklaring under (delt ved første «: »)
   function rewardHtml(m, rw) {
-    if (m.kind === 'unlock' || m.kind === 'recipe') { var pt = m.kind === 'unlock' ? TYPE_POTION[m.ref] : m.ref; return '<b class="rn">' + bottleHtml(POTION[pt].col) + 'New recipe</b><span class="rd">' + POTION[pt].name + ' potion</span>'; }
+    if (m.kind === 'unlock') { var pt = TYPE_POTION[m.ref]; return '<b class="rn">' + bottleHtml(POTION[pt].col) + 'New recipe</b><span class="rd">' + POTION[pt].name + ' potion</span>'; }
     rw = rw.replace(/(\d) sec\b/g, '$1\u00a0sec');   // tall og enhet skal ikke deles på to linjer
     var k = rw.indexOf(': ');
     return k < 0 ? '<b class="rn">' + rw + '</b>' : '<b class="rn">' + rw.slice(0, k) + '</b><span class="rd">' + rw.slice(k + 2) + '</span>';
@@ -3786,7 +3724,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   function ordersUi() {
     var h = '';
     boardMissions().forEach(function (m) {
-      var have = Math.floor(S.stock[m.type] || 0), pt = POTION[m.type], ok = m.reqs ? m.reqs.every(function (r) { return (S.stock[r.type] || 0) >= r.amount; }) : have >= m.amount, hint = '', rw = m.reward.split('. ')[0].replace(/\.$/, '');
+      var have = Math.floor(S.stock[m.type] || 0), pt = POTION[m.type], ok = m.reqs ? m.reqs.every(function (r) { return (S.stock[r.type] || 0) >= r.amount; }) : have >= m.amount, rw = m.reward.split('. ')[0].replace(/\.$/, '');
       if (m.reqs) {
         var got = m.reqs.reduce(function (a, r) { return a + Math.min(1, (S.stock[r.type] || 0) / r.amount); }, 0) / m.reqs.length;
         h += '<div class="order golden"><span class="obot" title="Summoning potion">' + bottleHtml('#c9a0ff') + '</span><b class="who">' + m.who + '</b><p class="txt">' + m.text + '</p>' + reqsHtml(m) + '<div class="need"><span>Bring all of them</span><button type="button" class="sm" data-deliver="' + m.id + '"' + (ok && G.phase !== 'running' ? '' : ' disabled') + '>Deliver</button></div><div class="pbar"><i style="width:' + (got * 100).toFixed(0) + '%"></i></div><p class="rwt">Reward</p><div class="rew"><b class="rn">' + bottleHtml('#c9a0ff') + 'Summoning potion</b><span class="rd">Wakes the thing in the cauldron</span></div></div>';
@@ -3795,7 +3733,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       h += '<div class="order"><span class="obot" title="' + pt.name + ' potions">' + bottleHtml(pt.col) + '</span><b class="who">' + m.who + '</b>'
         + '<p class="txt" title="' + m.text.replace(/"/g, '&quot;') + '">' + m.text + '</p>'
         + '<div class="need"><span>' + pt.name + ' potions <b>' + nf(have) + ' / ' + nf(m.amount) + '</b></span><button type="button" class="sm" data-deliver="' + m.id + '"' + (ok && G.phase !== 'running' ? '' : ' disabled') + '>Deliver</button></div><div class="pbar"><i style="width:' + Math.min(100, have / m.amount * 100).toFixed(0) + '%"></i></div>'
-        + '<p class="rwt">Reward</p><div class="rew">' + rewardHtml(m, rw) + '</div>' + hint + '</div>';
+        + '<p class="rwt">Reward</p><div class="rew">' + rewardHtml(m, rw) + '</div></div>';
     });
     $('orders').innerHTML = h || '<p class="sub">Every order is filled for now.</p>';
   }
@@ -3817,7 +3755,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   }
   function setRecTab(t) { G.recTab = t; S.seenRec[t] = true; save(); if (!setBrew(t)) mixUi(); }
   function mixUi() {
-    var types = recipeTypes(), t = types.indexOf(G.recTab) >= 0 ? G.recTab : (types.indexOf(S.brew) >= 0 ? S.brew : types[0]), r = recipeOf(t), tabs = '', h, k;
+    var types = recipeTypes(), t = types.indexOf(G.recTab) >= 0 ? G.recTab : (types.indexOf(S.brew) >= 0 ? S.brew : types[0]), r = recipeOf(t), tabs = '', h;
     G.recTab = t;
     types.forEach(function (x) {
       var q = recipeOf(x);
@@ -3840,8 +3778,10 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   $('orders').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-deliver]'); if (b) deliver(b.getAttribute('data-deliver')); });
   $('rtabs').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button[data-tab]'); if (b) setRecTab(b.getAttribute('data-tab')); });
   $('summon').addEventListener('click', drinkSummon);
-  $('go').addEventListener('click', function () { if (S.upReady) advanceCauldron(); else startRound(); });
-  document.addEventListener('keydown', function (e) { var at = ROOT.activeElement || document.activeElement; if (SPILL && SPILL.paused()) return; if ((e.key === ' ' || e.key === 'Enter') && G.phase !== 'running' && at && at.tagName !== 'BUTTON' && at.tagName !== 'INPUT') { e.preventDefault(); startRound(); } });
+  function pressGo() { if (S.upReady) advanceCauldron(); else startRound(); }
+  $('go').addEventListener('click', pressGo);
+  // mellomrom og Enter gjør det samme som startknappen. Midt i en runde skal mellomrom ikke rulle siden, og rett etter en seier venter vi til bossen er borte
+  document.addEventListener('keydown', function (e) { var at = ROOT.activeElement || document.activeElement; if (SPILL && SPILL.paused()) return; if ((e.key !== ' ' && e.key !== 'Enter') || !at || /^(BUTTON|INPUT|SUMMARY|A)$/.test(at.tagName)) return; e.preventDefault(); if (G.phase !== 'running' && !e.repeat && !(S.upReady && G.boss)) pressGo(); });
   function addAll(n) { POTION_IDS.forEach(function (t) { S.stock[t] += n; }); save(); ui(); }
   $('t100').onclick = function () { addAll(100); };
   $('t1000').onclick = function () { addAll(1000); };
@@ -3873,7 +3813,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   $('ttkm').onclick = function () { setTk(-1); }; $('ttkp').onclick = function () { setTk(1); };
   function spawnBeetleNow() { G.beetleSpawned = true; return spawn('beetle', true); }
   $('tbeetle').onclick = spawnBeetleNow;
-  $('reset').onclick = function () { var keepPk = S.pk || 0, keepTk = S.tk || 0; S = { stock: newStock(), brew: 'regular', rec: {}, pre: {}, sumDone: {}, seenRec: {}, lastReg: 0, yieldAvg: 0, upReady: false, woke: false, nova: 0, tierDeliv: 0, recTaken: 0, board: [], round: 0, up: { area: 0, dmg: 0, tick: 0, hours: 0, time: 0, more: 0 }, best: 0, open: { herb: true }, noGold: 0, goldFound: 0, noBeetle: 0, beetleFound: 0, goldLvl: 0, luck: 0, pk: keepPk, tk: keepTk, v: 2, cauldron: 0, spell: newSpells() }; dropBoss(); save(); G.phase = 'ready'; G.t = BASE_TIME; G.rp = 0; applyTheme(0); fill(false); $('otitle').textContent = ''; $('omsg').textContent = ''; $('go').textContent = 'Start stirring'; $('overlay').hidden = false; $('go').hidden = false; ui(); };
+  $('reset').onclick = function () { var keepPk = S.pk || 0, keepTk = S.tk || 0; S = { stock: newStock(), brew: 'regular', pre: {}, sumDone: {}, seenRec: {}, lastReg: 0, yieldAvg: 0, upReady: false, woke: false, nova: 0, tierDeliv: 0, board: [], round: 0, up: { area: 0, dmg: 0, tick: 0, hours: 0, time: 0, more: 0 }, best: 0, open: { herb: true }, noGold: 0, goldFound: 0, noBeetle: 0, beetleFound: 0, goldLvl: 0, luck: 0, pk: keepPk, tk: keepTk, v: 2, cauldron: 0, spell: newSpells() }; dropBoss(); save(); G.phase = 'ready'; G.t = BASE_TIME; G.rp = 0; applyTheme(0); fill(false); $('otitle').textContent = ''; $('omsg').textContent = ''; $('go').textContent = 'Start stirring'; $('overlay').hidden = false; $('go').hidden = false; ui(); };
 
   // pekeren: på berøring ligger sleiva et stykke over fingeren, så fingeren ikke dekker det man rører i
   // musepekeren byttes ut med sleiva bare mens runden går: mellom rundene er det vanlig pil, og sleiva vises ikke
@@ -3899,7 +3839,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   if (S.round > 0) { $('go').textContent = 'Start round ' + (S.round + 1); }
   if (S.upReady) showUpCard();
   step(0);
-  window.__cauldron = { S: function () { return S; }, G: G, T: T, inflation: inflation, short: short, INFL: function () { return [INFL_FROM, INFL_A, INFL_P]; }, spawn: spawn, pointerToSvg: pointerToSvg, tiltGeom: tiltGeom, applyTilt: applyTilt, PHI_PLAY: PHI_PLAY, PHI_REST: PHI_REST, spawnGoldenNow: spawnGoldenNow, spawnBeetleNow: spawnBeetleNow, goldDur: goldDur, beetleDur: beetleDur, lingCost: lingCost, luckCost: luckCost, luckMul: luckMul, beetleChance: beetleChance, beetleOK: beetleOK, goldChance: goldChance, pickType: pickType, PANTRY: PANTRY, LM: LM, SM: SM, unlockAll: unlockAll, grantUp: grantUp, grantUnlock: grantUnlock, grantSpell: grantSpell, grantLing: grantLing, grantLuck: grantLuck, deliver: deliver, boardMissions: boardMissions, missionList: missionList, unlockedTypes: unlockedTypes, ui: ui, setBrew: setBrew, grantRecipe: grantRecipe, brewType: brewType, brewable: brewable, recipesTier: recipesTier, RECIPES: RECIPES, QUEST_RECIPES: QUEST_RECIPES, RECBASE: RECBASE, setRecTab: setRecTab, recipeTypes: recipeTypes, summonReady: summonReady, drinkSummon: drinkSummon, bossNow: bossNow, WYRM: WYRM, SHADE: SHADE, BIRD: BIRD, DUST: DUST, addDust: addDust, fireNova: fireNova, novaK: novaK, spellStep: spellStep, dark: dark, DRAGON: DRAGON, dragonAim: dragonAim, dragonAt: dragonAt, inWedge: inWedge, bossNowKind: BOSS_KIND, wyrmLink: wyrmLink, bossEnd: bossEnd, tentPt: tentPt, swirlV: function () { return swirlV; }, upgrade: advanceCauldron, remaining: remaining, capOf: capOf, spCap: spCap, openingOn: openingOn, lingCap: lingCap, TENT_N: TENT_N, BOSS_SPIN: BOSS_SPIN, TENT_NEED: TENT_NEED, TENT_UP: TENT_UP, INTRO: INTRO, EYE_OPEN: EYE_OPEN, SUCK_S: SUCK_S, POTION: POTION, POTION_IDS: POTION_IDS, TYPE_POTION: TYPE_POTION, BOARD: BOARD, need: need, inMix: inMix, step: step, startRound: startRound, D: D, UPS: UPS, cost: cost, kill: kill, hurt: hurt, spellAmt: spellAmt, tierHp: tierHp, tierVal: tierVal, setNums: setNums, NUMS: NUMS, popKill: popKill, fireBlast: fireBlast, fireVolley: fireVolley, explode: explode, STARTER: STARTER, TYPE_TIER: TYPE_TIER, TIME_ING: TIME_ING, SPELLS: SPELLS, spellCost: spellCost, spellFx: spellFx, TIERS: TIERS, GR: GR, setTier: setTier, setSize: setSize, setTarget: function (x, y) { G.tx = x; G.ty = y; }, C: C };
+  window.__cauldron = { S: function () { return S; }, G: G, T: T, inflation: inflation, short: short, INFL: function () { return [INFL_FROM, INFL_A, INFL_P]; }, spawn: spawn, pointerToSvg: pointerToSvg, tiltGeom: tiltGeom, applyTilt: applyTilt, PHI_PLAY: PHI_PLAY, PHI_REST: PHI_REST, spawnGoldenNow: spawnGoldenNow, spawnBeetleNow: spawnBeetleNow, goldDur: goldDur, beetleDur: beetleDur, lingCost: lingCost, luckCost: luckCost, luckMul: luckMul, beetleChance: beetleChance, beetleOK: beetleOK, goldChance: goldChance, pickType: pickType, PANTRY: PANTRY, LM: LM, SM: SM, unlockAll: unlockAll, grantUp: grantUp, grantUnlock: grantUnlock, grantSpell: grantSpell, grantLing: grantLing, grantLuck: grantLuck, deliver: deliver, boardMissions: boardMissions, missionList: missionList, unlockedTypes: unlockedTypes, ui: ui, setBrew: setBrew, brewType: brewType, brewable: brewable, recipesTier: recipesTier, RECIPES: RECIPES, setRecTab: setRecTab, recipeTypes: recipeTypes, summonReady: summonReady, drinkSummon: drinkSummon, bossNow: bossNow, WYRM: WYRM, SHADE: SHADE, BIRD: BIRD, DUST: DUST, addDust: addDust, fireNova: fireNova, novaK: novaK, spellStep: spellStep, dark: dark, DRAGON: DRAGON, dragonAim: dragonAim, dragonAt: dragonAt, inWedge: inWedge, bossNowKind: BOSS_KIND, wyrmLink: wyrmLink, bossEnd: bossEnd, tentPt: tentPt, swirlV: function () { return swirlV; }, upgrade: advanceCauldron, remaining: remaining, capOf: capOf, spCap: spCap, openingOn: openingOn, lingCap: lingCap, TENT_N: TENT_N, BOSS_SPIN: BOSS_SPIN, TENT_NEED: TENT_NEED, TENT_UP: TENT_UP, INTRO: INTRO, EYE_OPEN: EYE_OPEN, SUCK_S: SUCK_S, POTION: POTION, POTION_IDS: POTION_IDS, TYPE_POTION: TYPE_POTION, BOARD: BOARD, need: need, inMix: inMix, step: step, startRound: startRound, D: D, UPS: UPS, cost: cost, kill: kill, hurt: hurt, spellAmt: spellAmt, tierHp: tierHp, tierVal: tierVal, setNums: setNums, NUMS: NUMS, popKill: popKill, fireBlast: fireBlast, fireVolley: fireVolley, explode: explode, STARTER: STARTER, TYPE_TIER: TYPE_TIER, TIME_ING: TIME_ING, SPELLS: SPELLS, spellCost: spellCost, spellFx: spellFx, TIERS: TIERS, GR: GR, setTier: setTier, setSize: setSize, setTarget: function (x, y) { G.tx = x; G.ty = y; }, C: C };
   window.requestAnimationFrame(frame);
 };
 </script>
@@ -4816,7 +4756,6 @@ window.startGryta = function (ROOT, HOST, SPILL) {
       return { c, w, h, dots, bits, halo };
     };
     const look = wizLook(S.rankIdx, order()), [B, A, F] = await Promise.all([figure(WIZ_BACK[look], WIZ_BACK[6]), figure(WIZ_BACK[6], WIZ_BACK[6], true), figure(WIZ_BIG[6], WIZ_BIG[6], true)]);
-    if (over) return;
 
     // målene regnes ut fra skjermen: alt tegnes i små piksler og blåses opp k ganger
     let k, W, H, GY, HX, HY, R, top, wide, back, many, land, tw = [];
@@ -5281,7 +5220,7 @@ window.startGryta = function (ROOT, HOST, SPILL) {
   // Oppgraderinger: de seks første i rekkefølge, deretter opptil åtte meglere. Alle betales med Arcane Tokens
   $('btnInvestUp').onclick = () => {
     if (S.coin < S.investCost || (S.investLevel >= EX_UPGRADES.length + EX_MAXBROKERS)) return;
-    const was = exStep(); S.coin -= S.investCost; S.investLevel++;
+    S.coin -= S.investCost; S.investLevel++;
     S.investCost = Math.floor(Math.pow(S.investLevel + 1, Math.E) * 100);
     if (S.investLevel <= EX_UPGRADES.length) say(`${EX_UPGRADES[S.investLevel - 1].name}: ${EX_UPGRADES[S.investLevel - 1].tip}`);
     else say('A new broker joins your desk. He trades by himself, even when you are away.');
